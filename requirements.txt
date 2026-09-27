@@ -1,0 +1,10 @@
+torch
+ultralytics
+opencv-python
+albumentations
+numpy
+pandas
+streamlit
+pycocotools
+scikit-learn
+matplotlib

@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Данные — тяжёлые, не для git
+data/raw/
+data/ru_photos/
+data/processed/
+outputs/
+
+# Секреты
+.env
+*.token
