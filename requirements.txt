@@ -1,10 +1,7 @@
-torch
-ultralytics
+-r requirements-app.txt
 opencv-python
 albumentations
-numpy
 pandas
-streamlit
 pycocotools
 scikit-learn
 matplotlib

@@ -226,3 +226,8 @@ outputs/
 # Секреты
 .env
 *.token
+
+# RoadVision
+.idea/
+app/static/runs/
+.roadvision/
