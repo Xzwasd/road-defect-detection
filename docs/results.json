@@ -1,0 +1,10 @@
+[
+  {
+    "image_name": "road_001.jpg",
+    "output_path": "outputs/example/000001.jpg",
+    "detections": [
+      {"class_id": 4, "class_name": "Pothole", "confidence": 0.91, "bbox": [100, 120, 250, 300]}
+    ]
+  },
+  {"image_name": "road_002.jpg", "output_path": "outputs/example/000002.jpg", "detections": []}
+]
