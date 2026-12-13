@@ -7,6 +7,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.analytics import render_dashboard
 from app.gallery import show_gallery
 from app.pipeline import process
 from app.uploader import choose_folder, from_upload
@@ -116,6 +117,8 @@ def main():
                     st.html(f'<div class="rv-hint">{escape(error)}</div>')
         if run.results:
             show_gallery(run)
+            with st.container(key="resultsbox"):
+                render_dashboard(run.results)
 
 
 if __name__ == "__main__":
