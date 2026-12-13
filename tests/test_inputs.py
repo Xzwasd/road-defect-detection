@@ -2,11 +2,13 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from subprocess import CompletedProcess
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from PIL import Image
 
-from app.uploader import from_folder, from_upload
+from app.uploader import choose_folder, from_folder, from_upload
 
 
 def photo(fmt="PNG"):
@@ -40,6 +42,25 @@ class InputTests(unittest.TestCase):
             (path / "двор.PNG").write_bytes(photo())
             (path / "Ямы" / "двор.PNG").write_bytes(photo())
             self.assertEqual(len(from_folder(path).items), 2)
+
+    @patch("app.uploader.subprocess.run")
+    def test_dialog_result_and_cancel(self, request):
+        request.return_value = CompletedProcess([], 0, stdout=b"")
+        self.assertIsNone(choose_folder())
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "Улица с пробелами"
+            path.mkdir()
+            (path / "1.png").write_bytes(photo())
+            request.return_value = CompletedProcess([], 0, stdout=str(path).encode("utf-8"))
+            self.assertEqual(choose_folder().items[0].name, "1.png")
+
+    def test_exif_orientation(self):
+        buf = BytesIO()
+        metadata = Image.Exif()
+        metadata[274] = 6
+        Image.new("RGB", (240, 120)).save(buf, "JPEG", exif=metadata)
+        data = from_upload("photo.jpeg", buf.getvalue())
+        self.assertEqual(data.items[0].read(None).size, (120, 240))
 
     def test_archive(self):
         with self.assertRaises(ValueError):

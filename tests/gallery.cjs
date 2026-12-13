@@ -5,26 +5,28 @@ const assert = require("node:assert/strict");
 const read = name => fs.readFileSync("app/assets/"+name,"utf8");
 
 async function test(page) {
+  await page.route("https://gallery.test/**", route => route.fulfill({
+    contentType:"image/svg+xml",
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect x="100" y="100" width="320" height="240" fill="none" stroke="#ff3b30" stroke-width="5"/></svg>'
+  }));
   await page.setContent('<style>'+read("styles.css")+read("gallery.css")+'</style>'+read("gallery.html"));
   await page.addScriptTag({type:"module", content:read("gallery.js").replace("export default function", "window.render = function")});
   await page.waitForFunction(()=>window.render);
   await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width=800; canvas.height=400;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle="#778899"; ctx.fillRect(0,0,800,400);
-    ctx.strokeStyle="#ff3b30"; ctx.lineWidth=5; ctx.strokeRect(100,100,320,240);
     const palette = ["Продольные","Поперечные","Сеточные","Другие","Ямы"].map(
       label=>({label,color:"#ff3b30"}));
     const photos = Array.from({length:64}, (_,i)=>({
-      file:canvas.toDataURL(),name:"Тест "+i+".jpg",size:[800,400],
+      file:i+'.jpg',name:"Тест "+i+".jpg",size:[800,400],
       boxes:i%2 ? [] : [{class_id:4,confidence:.912,bbox:[100,100,420,340]}]
     }));
-    window.render({parentElement:document.body,data:{photos,palette,base:""}});
+    window.render({parentElement:document.body,data:{photos,palette,base:"https://gallery.test/"}});
   });
-  // The lightbox loads the full image directly from the data URL.
   const first = page.locator(".rv-preview .rv-card").first();
   await first.waitFor();
+  await first.locator("img").evaluate(img=>img.decode());
+  const thumbnail = await first.locator("img").boundingBox();
+  await page.mouse.move(thumbnail.x+thumbnail.width/8,thumbnail.y+thumbnail.height/2);
+  await first.locator(".rv-tooltip").waitFor({timeout:3000});
   assert.ok(await page.locator(".rv-preview .rv-card").count() < 6);
   await page.locator(".rv-all").click();
   const cards = page.locator(".rv-catalog .rv-card");
