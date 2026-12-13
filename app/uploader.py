@@ -7,7 +7,7 @@ import subprocess
 import sys
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG"}
 MAX_FILE = 64 * 1024**2
@@ -38,7 +38,8 @@ class Entry:
                 if image.width * image.height > MAX_PIXELS:
                     raise ValueError("Разрешение превышает 48 мегапикселей.")
                 return ImageOps.exif_transpose(image).convert("RGB")
-        except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as error:
+        # Ultralytics may try an optional HEIF decoder on unidentified input.
+        except (OSError, ImportError, Image.DecompressionBombError) as error:
             raise ValueError("Файл повреждён или имеет неверный формат.") from error
 
 

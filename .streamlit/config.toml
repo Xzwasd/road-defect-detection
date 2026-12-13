@@ -1,0 +1,19 @@
+[server]
+address = "127.0.0.1"
+enableStaticServing = true
+maxUploadSize = 512
+fileWatcherType = "none"
+
+[browser]
+serverAddress = "127.0.0.1"
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#007AFF"
+backgroundColor = "#F5F5F7"
+secondaryBackgroundColor = "#E8EDF4"
+textColor = "#17202E"
