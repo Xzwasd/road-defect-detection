@@ -1,0 +1,16 @@
+{
+  "model_name": "YOLO11 nano, fine-tuned",
+  "weights_file": "best.pt",
+  "imgsz": 768,
+  "confidence": 0.25,
+  "nms_iou": 0.7,
+  "classes": {
+    "0": "longitudinal crack",
+    "1": "transverse crack",
+    "2": "alligator crack",
+    "3": "other corruption",
+    "4": "Pothole"
+  },
+  "ultralytics_version": "8.4.213",
+  "weights_sha256": "5a41743e51f84b79aaf5655c7f2f2ab0db3d7e6bf76971250e2544aeadb61051"
+}
