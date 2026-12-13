@@ -7,6 +7,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.gallery import show_gallery
 from app.pipeline import process
 from app.uploader import choose_folder, from_upload
 from model.inference import configuration, get_detector
@@ -114,7 +115,7 @@ def main():
                 for error in run.errors:
                     st.html(f'<div class="rv-hint">{escape(error)}</div>')
         if run.results:
-            st.html(f'<div class="rv-hint">Обработано фотографий — {len(run.results)}</div>')
+            show_gallery(run)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+.rv-gallery,.rv-gallery dialog{font:15px/1.45 var(--face);color:var(--ink);background:var(--panel)}
+.rv-gallery{padding:24px 28px;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.rv-gallery *{box-sizing:border-box}
+.rv-gallery [hidden]{display:none!important}
+.rv-gallery button,.rv-gallery select,.rv-gallery input{color:inherit;font:inherit;border:0;background:none;padding:0}
+.rv-gallery button,.rv-gallery select{cursor:pointer}
+.rv-gallery button:focus-visible,.rv-gallery input:focus-visible,.rv-gallery select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rv-gallery button:disabled{opacity:.3;cursor:default}
+.rv-bar,.rv-tools,.rv-nav,.rv-caption,.rv-key{display:flex;align-items:center;gap:12px}
+.rv-bar{margin-bottom:20px;flex-wrap:wrap}
+.rv-bar strong{font-size:20px;font-weight:650;letter-spacing:-.55px}
+.rv-bar span{font-size:13px;border-radius:20px;background:var(--soft);color:var(--muted);padding:4px 11px;white-space:nowrap}
+.rv-gallery button.rv-all,.rv-gallery .rv-back,.rv-gallery .rv-reset,.rv-gallery .rv-more{font-weight:600;color:var(--accent)}
+.rv-all,.rv-close{margin-left:auto}
+.rv-layout{display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:24px;align-items:start}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:22px 16px}
+.rv-gallery .rv-card{min-width:0;text-align:left;border-radius:14px}
+.rv-media,.rv-stage{display:flex;align-items:center;justify-content:center;container-type:size}
+.rv-media{width:100%;aspect-ratio:1.52;background:var(--soft);border-radius:14px;overflow:hidden;transition:box-shadow .16s}
+.rv-card:hover .rv-media{box-shadow:0 0 0 2px var(--accent)}
+.rv-frame{width:min(100%,calc(100cqh * var(--ratio)));aspect-ratio:var(--ratio);position:relative}
+.rv-image{width:100%;height:100%;display:block}
+.rv-tooltip{position:absolute;background:#101722f2;box-shadow:0 3px 15px #10172221;border-radius:7px;border-left:4px solid;color:white;line-height:1.25;font-size:13px;padding:7px 10px;white-space:nowrap;pointer-events:none;z-index:2}
+.rv-caption{margin-top:9px;gap:5px;font-size:14px;font-weight:500}
+.rv-file,.rv-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-file{margin-right:auto}
+.rv-dot{width:10px;height:10px;flex:none;border-radius:50%}
+.rv-legend{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:16px;padding:18px}
+.rv-legend strong{font-weight:600;margin-bottom:3px}
+.rv-legend .rv-key{gap:9px;font-size:14px;text-align:left}
+.rv-gallery dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:none;overscroll-behavior:contain}
+.rv-gallery dialog::backdrop{background:var(--ground)}
+.rv-page{max-width:1312px;margin:0 auto;padding:32px}
+.rv-tools{margin-bottom:24px}
+.rv-tools input,.rv-tools select,.rv-gallery .rv-more{background:var(--soft);border-radius:11px;border:1px solid var(--line);padding:10px 14px;min-width:0}
+.rv-tools input{flex:1}
+.rv-tools input::placeholder,.rv-legend small,.rv-empty{color:var(--muted)}
+.rv-catalog .rv-legend{position:sticky;top:24px}
+.rv-legend button.rv-key{padding:7px 6px;border-radius:8px;margin:-3px -6px}
+.rv-legend button:hover{background:var(--panel)}
+.rv-legend button[aria-pressed=true]{background:var(--panel);box-shadow:0 0 0 1px var(--accent);color:var(--accent)}
+.rv-gallery .rv-more{display:block;margin:28px auto}
+.rv-view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:18px 26px;gap:16px}
+.rv-view .rv-bar{margin:0;flex-wrap:nowrap}
+.rv-view .rv-bar strong{font-size:17px}
+.rv-stage{background:#10141b;border-radius:16px;overflow:hidden}
+.rv-nav{justify-content:space-between}
+.rv-nav .rv-legend{flex-direction:row;align-items:center;justify-content:center;gap:10px 20px;flex-wrap:wrap;background:none;padding:0}
+.rv-view button{background:var(--soft);font-size:24px;line-height:1;border-radius:50%;height:44px;width:44px;flex:none}
+.rv-view button:hover{color:var(--accent)}
+@media(max-width:800px){.rv-gallery,.rv-page,.rv-view{padding:14px}.rv-layout{grid-template-columns:100%;gap:12px}.rv-layout .rv-legend{grid-row:1;top:0;flex-direction:row;flex-wrap:wrap;z-index:4;padding:12px;gap:8px 14px}.rv-legend strong,.rv-legend small{display:none}.rv-legend .rv-key{font-size:12px}.rv-tools,.rv-bar{gap:9px;flex-wrap:wrap}.rv-tools input{flex-basis:100%}.rv-bar strong{font-size:17px}}

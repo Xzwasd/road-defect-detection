@@ -1,0 +1,50 @@
+<section class="rv-gallery" aria-label="Результаты обработки">
+  <div class="rv-bar">
+    <strong>Результаты обработки</strong><span class="rv-total"></span>
+    <button class="rv-all" type="button">Смотреть все →</button>
+  </div>
+  <div class="rv-preview rv-layout">
+    <div class="rv-grid"></div>
+    <div class="rv-legend"></div>
+  </div>
+  <dialog class="rv-catalog" aria-label="Все фотографии">
+    <div class="rv-page">
+      <div class="rv-bar">
+        <button type="button" class="rv-back">← Назад</button>
+        <strong>Все фотографии</strong><span class="rv-count"></span>
+      </div>
+      <div class="rv-tools">
+        <input type="search" placeholder="Поиск по имени файла" aria-label="Поиск по имени файла">
+        <select aria-label="Наличие дефектов">
+          <option value="all">Все фотографии</option>
+          <option value="yes">С дефектами</option>
+          <option value="no">Без дефектов</option>
+        </select>
+        <button type="button" class="rv-reset">Сбросить</button>
+      </div>
+      <div class="rv-layout">
+        <div>
+          <div class="rv-grid"></div>
+          <div class="rv-empty" hidden>По вашему запросу ничего не найдено</div>
+          <button type="button" class="rv-more" hidden>Показать ещё</button>
+        </div>
+        <div class="rv-legend"></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="rv-lightbox" aria-label="Просмотр фотографии">
+    <div class="rv-view">
+      <div class="rv-bar">
+        <strong class="rv-name"></strong>
+        <span class="rv-index"></span>
+        <button type="button" aria-label="Закрыть" class="rv-close">×</button>
+      </div>
+      <div class="rv-stage"></div>
+      <div class="rv-nav">
+        <button type="button" class="rv-prev" aria-label="Предыдущая">←</button>
+        <div class="rv-legend"></div>
+        <button type="button" class="rv-next" aria-label="Следующая">→</button>
+      </div>
+    </div>
+  </dialog>
+</section>
