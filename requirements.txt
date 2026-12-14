@@ -5,3 +5,4 @@ pandas
 pycocotools
 scikit-learn
 matplotlib
+plotly
