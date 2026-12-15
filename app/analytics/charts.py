@@ -1,7 +1,5 @@
-
 """Interactive charts for the RoadVision analytics dashboard."""
 
-import plotly.express as px
 import plotly.graph_objects as go
 
 from shared.classes import CLASSES
@@ -10,11 +8,39 @@ from shared.classes import CLASSES
 BLUE = "#2563EB"
 GRAY = "#A1A1AA"
 
-# Цвета классов в соответствии с легендой приложения.
-CLASS_COLORS = {
-    class_name: class_info.color
-    for class_name, class_info in CLASSES.items()
-}
+
+def apply_layout(fig, height=300):
+    """Apply common chart layout."""
+
+    fig.update_layout(
+        height=height,
+        margin=dict(l=20, r=30, t=15, b=35),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="Segoe UI, sans-serif",
+            size=13,
+        ),
+        hoverlabel=dict(
+            font=dict(
+                family="Segoe UI, sans-serif",
+                size=13,
+            )
+        ),
+    )
+
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(128,128,128,0.18)",
+        zeroline=False,
+    )
+
+    fig.update_yaxes(
+        showgrid=False,
+        zeroline=False,
+    )
+
+    return fig
 
 
 def plot_detections_by_class(statistics):
@@ -22,18 +48,22 @@ def plot_detections_by_class(statistics):
 
     fig = go.Figure()
 
-    for class_info in CLASSES.values():
+    for class_id, class_info in CLASSES.items():
         class_name = class_info.label
         values = statistics.get(class_name, {})
+        count = values.get("count", 0)
 
         fig.add_trace(
             go.Bar(
                 name=class_name,
-                x=[values.get("count", 0)],
+                x=[count],
                 y=[class_name],
                 orientation="h",
                 marker_color=class_info.color,
-                showlegend=True,
+                customdata=[[class_id]],
+                text=[str(count)],
+                textposition="outside",
+                showlegend=False,
                 hovertemplate=(
                     "<b>%{y}</b><br>"
                     "Объектов: %{x}<br>"
@@ -43,19 +73,16 @@ def plot_detections_by_class(statistics):
         )
 
     fig.update_layout(
-        height=300,
-        barmode="group",
-        showlegend=True,
-        legend_title="Тип дефекта",
-        xaxis_title="Количество обнаруженных объектов",
+        showlegend=False,
+        xaxis_title="Количество объектов",
         yaxis_title=None,
-        margin=dict(l=10, r=20, t=10, b=10),
-        template="plotly_white",
+        clickmode="event+select",
+        bargap=0.4,
     )
 
     fig.update_yaxes(autorange="reversed")
 
-    return fig
+    return apply_layout(fig, 320)
 
 
 def plot_detection_ratio(statistics):
@@ -64,16 +91,22 @@ def plot_detection_ratio(statistics):
     fig = go.Figure(
         data=[
             go.Pie(
-                labels=["С обнаружениями", "Без обнаружений"],
+                labels=[
+                    "С обнаружениями",
+                    "Без обнаружений",
+                ],
                 values=[
                     statistics["with_detections"],
                     statistics["without_detections"],
                 ],
                 hole=0.68,
-                marker=dict(colors=[BLUE, GRAY]),
+                marker=dict(
+                    colors=[BLUE, GRAY],
+                    line=dict(width=1, color="rgba(128,128,128,0.15)"),
+                ),
                 textinfo="value",
                 hovertemplate=(
-                    "%{label}<br>"
+                    "<b>%{label}</b><br>"
                     "Фотографий: %{value}<br>"
                     "Доля: %{percent}"
                     "<extra></extra>"
@@ -83,22 +116,26 @@ def plot_detection_ratio(statistics):
     )
 
     fig.update_layout(
-        height=260,
         showlegend=True,
-        margin=dict(l=10, r=10, t=10, b=10),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=-0.15,
+            xanchor="center",
+            x=0.5,
+        ),
         annotations=[
             dict(
                 text=str(statistics["total"]),
                 x=0.5,
                 y=0.5,
-                font_size=25,
+                font_size=27,
                 showarrow=False,
             )
         ],
-        template="plotly_white",
     )
 
-    return fig
+    return apply_layout(fig, 290)
 
 
 def plot_confidence_distribution(statistics):
@@ -110,11 +147,12 @@ def plot_confidence_distribution(statistics):
                 x=statistics["intervals"],
                 y=statistics["counts"],
                 marker_color=BLUE,
+                marker_line_width=0,
                 customdata=statistics["percentages"],
                 hovertemplate=(
-                    "Интервал: %{x}<br>"
+                    "<b>Уверенность: %{x}%</b><br>"
                     "Количество объектов: %{y}<br>"
-                    "Доля от общего числа: %{customdata:.1f}%"
+                    "Доля: %{customdata:.1f}%"
                     "<extra></extra>"
                 ),
             )
@@ -122,17 +160,11 @@ def plot_confidence_distribution(statistics):
     )
 
     fig.update_layout(
-        height=260,
-        margin=dict(l=10, r=10, t=10, b=10),
-        xaxis_title="Уверенность модели",
+        xaxis_title="Уверенность модели, %",
         yaxis_title="Количество объектов",
-        template="plotly_white",
     )
 
-    return fig
-
-
-
+    return apply_layout(fig, 290)
 
 
 def plot_top_images(statistics):
@@ -149,7 +181,7 @@ def plot_top_images(statistics):
         )
 
     else:
-        for class_info in CLASSES.values():
+        for class_id, class_info in CLASSES.items():
             class_name = class_info.label
 
             fig.add_trace(
@@ -165,16 +197,23 @@ def plot_top_images(statistics):
                     ],
                     orientation="h",
                     marker_color=class_info.color,
-                    showlegend=True,
+                    customdata=[
+                        [
+                            image["output_path"],
+                            image["image_number"],
+                            class_id,
+                        ]
+                        for image in statistics
+                    ],
                     hovertemplate=(
                         "<b>%{y}</b><br>"
                         f"{class_name}: %{{x}}"
+                        "<br>Нажмите для выбора снимка"
                         "<extra></extra>"
                     ),
                 )
             )
 
-        # Подписываем общее количество объектов у каждого снимка.
         for image in statistics:
             fig.add_annotation(
                 x=image["total"],
@@ -186,7 +225,8 @@ def plot_top_images(statistics):
             )
 
         max_total = max(
-            image["total"] for image in statistics
+            image["total"]
+            for image in statistics
         )
 
         fig.update_xaxes(
@@ -195,15 +235,17 @@ def plot_top_images(statistics):
 
     fig.update_layout(
         barmode="stack",
-        height=max(300, len(statistics) * 65),
         showlegend=True,
         legend_title="Тип дефекта",
-        xaxis_title="Количество обнаруженных объектов",
-        yaxis_title="Снимок",
-        margin=dict(l=10, r=50, t=10, b=10),
-        template="plotly_white",
+        xaxis_title="Количество объектов",
+        yaxis_title=None,
+        clickmode="event+select",
+        bargap=0.35,
     )
 
     fig.update_yaxes(autorange="reversed")
 
-    return fig
+    return apply_layout(
+        fig,
+        max(300, len(statistics) * 65),
+    )

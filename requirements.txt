@@ -6,3 +6,4 @@ pycocotools
 scikit-learn
 matplotlib
 plotly
+reportlab
