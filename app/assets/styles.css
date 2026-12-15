@@ -33,7 +33,6 @@ html[data-rv=dark] .rv-hero #asphalt stop:first-child {stop-color:#607DAA}
 html[data-rv=dark] .rv-hero #asphalt stop:last-child {stop-color:#152849}
 .rv-hero :is(.rv-night,.rv-stars,.rv-moon) {opacity:0}
 .rv-moon {transform:translate(12px,60px)}
-.rv-stars {transform:translateY(6px)}
 .rv-meteor {opacity:0}
 html[data-rv=dark] .rv-hero :is(.rv-night,.rv-stars,.rv-moon) {opacity:1;transform:none}
 html[data-rv=dark] .rv-clouds {opacity:0}
@@ -42,12 +41,13 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
   .rv-hero :is(svg path,svg g) {transition:fill 540ms ease-in-out}
   .rv-hero stop {transition:stop-color 540ms ease-in-out}
   .rv-hero .rv-night {transition:opacity 540ms ease-in-out}
-  .rv-hero :is(.rv-sun,.rv-moon,.rv-stars) {
+  .rv-hero .rv-stars {transition:opacity 260ms ease-in}
+  .rv-hero :is(.rv-sun,.rv-moon) {
     transition:transform 300ms cubic-bezier(.4,0,1,1),opacity 260ms ease-in}
   html[data-rv=light] .rv-sun,html[data-rv=dark] .rv-hero .rv-moon {
     transition:transform 460ms var(--rv-ease) 200ms,opacity 310ms ease-out 200ms}
   html[data-rv=dark] .rv-hero .rv-stars {
-    transition:transform 420ms var(--rv-ease) 150ms,opacity 410ms ease-out 150ms}
+    transition:opacity 410ms ease-out 150ms}
 
   .rv-hero .rv-clouds {transition:opacity 380ms ease-in-out}
   .rv-drift {animation:rv-drift 65s cubic-bezier(.32,.3,.68,.7) infinite}
@@ -63,22 +63,13 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
     to {opacity:1;scale:1.04}
   }
 
-  /* Keep the day/night transition on the group and twinkle its children independently. */
-  html[data-rv=dark] .rv-stars > path {
-    animation:rv-starlight 6.7s ease-in-out infinite alternate}
-  html[data-rv=dark] .rv-stars > path + path {animation-duration:4.7s;animation-delay:-4s}
-  html[data-rv=dark] .rv-stars > use {
-    transform-box:fill-box;transform-origin:center;
-    animation:rv-twinkle 4.2s ease-in-out infinite}
-  html[data-rv=dark] .rv-stars > use:nth-of-type(even) {animation-duration:5.3s;animation-delay:-2.3s}
-  html[data-rv=dark] .rv-stars > use:nth-of-type(3n) {animation-duration:3.6s;animation-delay:-1.1s}
-  html[data-rv=dark] .rv-stars > use:nth-of-type(5) {animation-delay:-3.4s}
-  @keyframes rv-starlight {from {opacity:.55} to {opacity:1}}
-  @keyframes rv-twinkle {
-    0%,100% {opacity:.42;scale:.76}
-    45% {opacity:1;scale:1.12}
-    74% {opacity:.68;scale:.92}
-  }
+  /* Only brightness changes. Keep SVG positions and sizes fixed at every phase. */
+  .rv-stars > * {animation:rv-starlight 5s ease-in-out infinite alternate paused}
+  .rv-stars > :nth-child(even) {animation-duration:6s;animation-delay:-4s}
+  .rv-stars > :nth-child(3n) {animation-duration:4s;animation-delay:-2s}
+  .rv-stars > :nth-child(5n) {animation-delay:-7s}
+  html[data-rv=dark] .rv-stars > * {animation-play-state:running}
+  @keyframes rv-starlight {from {opacity:.68} to {opacity:1}}
 
   /* One 900 ms flight, then the meteor stays hidden for the rest of the cycle. */
   html[data-rv=dark] .rv-meteor {animation:rv-shoot 18s 3s infinite}
