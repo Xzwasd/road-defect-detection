@@ -1,9 +1,12 @@
 <div class="rv-top">
   <div class="rv-brand"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true">
     <rect width="40" height="40" rx="12" fill="#087AFF"/>
-    <path d="M7 29 16 11M33 29 24 11" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
-    <path d="M20 11v3m0 5v3m0 5v3" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
-  </svg>RoadVision</div>
+    <g stroke="white" stroke-width="3.3" stroke-linecap="round">
+      <path class="rv-road" pathLength="1" d="M16 11 7 29"/>
+      <path class="rv-road" pathLength="1" d="M24 11 33 29"/>
+    </g>
+    <path class="rv-centre" d="M20 11v3m0 5v3m0 5v3" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+  </svg><span class="rv-word">RoadVision</span></div>
   <div class="rv-local"><i></i>Локальный режим</div>
   <button type="button" class="rv-settings" aria-label="Настройки" title="Настройки" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" aria-hidden="true">

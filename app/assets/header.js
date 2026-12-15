@@ -1,6 +1,16 @@
 export default function ({parentElement, data, setTriggerValue}) {
   const button = parentElement.querySelector(".rv-settings");
   const root = document.documentElement;
+  // Page-level flag survives Streamlit reruns but resets on a new navigation.
+  if (!root.dataset.rvEntered) {
+    root.dataset.rvEntered = "true";
+    const brand = parentElement.querySelector(".rv-brand");
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      brand.classList.add("rv-intro");
+      brand.querySelector(".rv-word").addEventListener("animationend",
+        () => brand.classList.remove("rv-intro"), {once: true});
+    }
+  }
   const theme = data?.theme || localStorage.getItem("rv-theme") || "light";
   root.dataset.rv = theme;
   if (data?.theme) localStorage.setItem("rv-theme", theme);

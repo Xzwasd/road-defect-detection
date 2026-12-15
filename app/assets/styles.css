@@ -319,3 +319,28 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
   @keyframes rv-inspect {0%,100% {rotate:-6deg} 46%,60% {rotate:4deg}}
   @keyframes rv-pavement {to {stroke-dashoffset:72}}
 }
+
+/* One entrance per document. The mark draws from the horizon towards the viewer. */
+@media (prefers-reduced-motion:no-preference) {
+  .rv-intro svg {animation:rv-tile 350ms var(--rv-ease) backwards}
+  .rv-intro .rv-road {stroke-dasharray:1;animation:rv-draw 360ms var(--rv-ease) 125ms backwards}
+  .rv-intro .rv-centre {animation:rv-markings 340ms var(--rv-ease) 210ms backwards}
+  .rv-intro .rv-word {animation:rv-wordmark 400ms var(--rv-ease) 255ms backwards}
+  @keyframes rv-tile {
+    from {opacity:0;translate:0 6px;scale:.76}
+    to {opacity:1;translate:0 0;scale:1}
+  }
+  @keyframes rv-draw {
+    from {stroke-dashoffset:1;opacity:0}
+    20% {opacity:1}
+    to {stroke-dashoffset:0}
+  }
+  @keyframes rv-markings {
+    from {clip-path:inset(0 0 78% 0);translate:0 -4px}
+    to {clip-path:inset(0);translate:0 0}
+  }
+  @keyframes rv-wordmark {
+    from {opacity:0;translate:-9px 0;clip-path:inset(0 100% 0 0)}
+    to {opacity:1;translate:0 0;clip-path:inset(0)}
+  }
+}
