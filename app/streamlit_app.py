@@ -7,6 +7,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.activity import working
 from app.analytics import render_dashboard
 from app.gallery import show_gallery
 from app.settings import check_folder, show_header
@@ -108,21 +109,22 @@ def main():
             st.caption(f"Снимки обработаны моделью {state.run.model_name}. "
                        "Для смены модели повторите обработку.")
         if launch:
-            bar = st.progress(0, text="Загрузка локальной модели…")
+            with working("Ищем дефекты на снимках…"):
+                bar = st.progress(0, text="Загрузка локальной модели…")
 
-            def update(i, total):
-                bar.progress(i / total, text=f"Обработано {i} из {total}")
+                def update(i, total):
+                    bar.progress(i / total, text=f"Обработано {i} из {total}")
 
-            try:
-                folder = check_folder(preferences["folder"])
-                detector = get_detector(preferences["model"])
-                state.run = process(state.source, detector, threshold, update, save_folder=folder)
-            except Exception as error:
-                st.error(f"Не удалось выполнить обработку. {error}")
-            else:
-                st.rerun()
-            finally:
-                bar.empty()
+                try:
+                    folder = check_folder(preferences["folder"])
+                    detector = get_detector(preferences["model"])
+                    state.run = process(state.source, detector, threshold, update, save_folder=folder)
+                except Exception as error:
+                    st.error(f"Не удалось выполнить обработку. {error}")
+                else:
+                    st.rerun()
+                finally:
+                    bar.empty()
 
     if state.run:
         run = state.run

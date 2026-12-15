@@ -294,3 +294,28 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
 .st-key-rv_choices [data-testid=stCheckbox] p {color:var(--ink);overflow-wrap:anywhere}
 .st-key-rv_choices [data-testid=stCheckbox]:hover {background:var(--soft);border-radius:8px}
 .st-key-rv_charts .rv-hot {filter:brightness(1.07) drop-shadow(0 2px 3px #26497030)}
+
+.rv-working {display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 14px;
+  background:var(--soft);border:1px solid var(--line);border-radius:16px;
+  color:var(--ink);font:600 16px/1.35 var(--face)}
+.rv-working svg {width:clamp(115px,23%,190px);flex:none}
+.rv-step {transform-origin:75px 61px;rotate:-20deg}
+.rv-step.rv-far {rotate:20deg}
+.rv-knee {transform-origin:77px 76px}
+.rv-loupe {transform-origin:84px 40px}
+@media (prefers-reduced-motion:no-preference) {
+  .rv-working {animation:rv-enter var(--rv-standard) var(--rv-ease)}
+  .rv-walker {animation:rv-bob 600ms ease-in-out infinite}
+  .rv-step {animation:rv-stride 1.2s ease-in-out infinite}
+  .rv-knee {animation:rv-bend 1.2s ease-in-out infinite}
+  .rv-step.rv-far,.rv-knee.rv-far {animation-delay:-600ms}
+  .rv-loupe {animation:rv-inspect 2.4s ease-in-out infinite}
+  .rv-lanes {animation:rv-pavement 1.2s linear infinite}
+  @keyframes rv-bob {0%,100% {translate:0 1px} 50% {translate:0 -1px}}
+  @keyframes rv-stride {
+    0%,100% {rotate:-23deg} 25% {rotate:-4deg}
+    50% {rotate:19deg} 76% {rotate:-22deg} 90% {rotate:-29deg}}
+  @keyframes rv-bend {0%,100% {rotate:3deg} 48% {rotate:6deg} 68% {rotate:49deg} 85% {rotate:24deg}}
+  @keyframes rv-inspect {0%,100% {rotate:-6deg} 46%,60% {rotate:4deg}}
+  @keyframes rv-pavement {to {stroke-dashoffset:72}}
+}

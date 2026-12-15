@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import pandas as pd
 import streamlit as st
 
+from app.activity import working
 from app.settings import check_folder
 from .exports import (
     build_export_records, count_export_detections, create_zip,
@@ -151,7 +152,7 @@ def render_export(results, metrics, selected):
             state.pop("analytics_zip", None)
     try:
         if want_pdf:
-            with st.spinner("Формируем PDF-отчёт…"):
+            with working("Формируем PDF-отчёт…"):
                 state.analytics_pdf = create_pdf(
                     records, confidence_threshold=threshold, model_name=model, run_directory=directory,
                     total_run_images=len(results), metadata=metadata,
@@ -160,7 +161,8 @@ def render_export(results, metrics, selected):
                     _save_copy(folder, f"RoadVision_Отчёт_{stamp}.pdf", state.analytics_pdf)
         if want_zip:
             pdf = state.get("analytics_pdf") if include_pdf else None
-            state.analytics_zip = _prepare_zip(records, pdf, directory, folder)
+            with working("Готовим файлы для экспорта…"):
+                state.analytics_zip = _prepare_zip(records, pdf, directory, folder)
     except Exception as error:
         state.pop("analytics_pdf", None)
         state.pop("analytics_zip", None)
