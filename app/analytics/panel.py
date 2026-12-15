@@ -116,6 +116,9 @@ def render_export(results, metrics, selected):
 
     st.caption(f"В экспорт войдут {len(records)} из {len(results)} фото · "
                f"объектов {count_export_detections(records)}")
+    positives = sum(bool(record["detections"]) for record in records)
+    st.caption(f"В PDF попадут только снимки с обнаружениями · {positives} из {len(records)}."
+               if positives else "Обнаружений нет. PDF будет содержать только сводку.")
     if mode == MODES[1] and len(records) != metrics["total_images"]:
         details = calculate_metrics(results, threshold)["image_details"]
     else:

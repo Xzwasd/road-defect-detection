@@ -217,6 +217,31 @@ render_dashboard(st.session_state.records)
                          "' =пример.jpg")
         self.assertEqual(original, self.records)
 
+    def test_pdf_only_embeds_positive_photos_but_counts_all(self):
+        with patch.object(report, "_make_image", wraps=report._make_image) as embed, \
+                patch.object(report, "_make_table", wraps=report._make_table) as tables:
+            pdf = create_pdf(self.records, confidence_threshold=.25, total_run_images=3)
+            self.assertEqual([call.args[0].name for call in embed.call_args_list],
+                             ["000001.jpg", "000003.jpg"])
+            summary = dict(tables.call_args_list[1].args[0])
+            self.assertEqual(summary["Количество фотографий"], "3")
+            self.assertEqual(summary["Фотографии без обнаружений"], "1")
+            self.assertEqual(summary["Всего обнаруженных объектов"], "4")
+        with TemporaryDirectory() as temp:
+            path = create_zip(self.records, destination=temp, include_pdf=True, pdf_bytes=pdf)
+            with ZipFile(path) as archive:
+                self.assertEqual(archive.read("report.pdf"), pdf)
+                self.assertIn("images/000002.jpg", archive.namelist())
+                self.assertEqual(len(json.loads(archive.read("results.json"))), 3)
+
+    def test_summary_only_without_detections(self):
+        with patch.object(report, "_make_image") as embed, patch.object(
+                report, "PageBreak", wraps=report.PageBreak) as page_break:
+            pdf = create_pdf(self.records[1:2])
+            self.assertTrue(pdf.startswith(b"%PDF-"))
+            embed.assert_not_called()
+            page_break.assert_not_called()
+
     def test_invalid_export(self):
         with self.assertRaises(ValueError):
             create_pdf(calculate_metrics(self.records)["image_details"])

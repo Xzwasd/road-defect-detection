@@ -203,8 +203,11 @@ def create_pdf(
         for record in records
     ):
         raise ValueError("Для отчёта нужны полные результаты обработки снимков.")
-    paths = [resolve_image_path(record["output_path"], project_root, run_directory) for record in records]
-    if len({path.parent for path in paths}) != 1:
+    # Keep the denominator for the summary, but only load JPEGs with detections.
+    photos = [(i, record) for i, record in enumerate(records, 1) if record["detections"]]
+    paths = [resolve_image_path(record["output_path"], project_root, run_directory)
+             for _, record in photos]
+    if len({path.parent for path in paths}) > 1:
         raise ValueError("Для отчёта выберите фотографии одного запуска.")
     # Inference has already applied the threshold. Count exactly the boxes on the JPEG.
     metrics = calculate_metrics(records, confidence_threshold)
@@ -295,8 +298,8 @@ def create_pdf(
         story.append(Spacer(1, 5))
         story.append(
             Paragraph(
-                f"В отчёт включено {total_images} из "
-                f"{total_run_images} фотографий.",
+                f"В статистике учтено {total_images} из {total_run_images} фотографий. "
+                f"Фото с обнаружениями в отчёте — {images_with_detections}.",
                 styles["RVSmall"],
             )
         )
@@ -336,7 +339,13 @@ def create_pdf(
             Paragraph(escape(str(metadata["comment"])), styles["RVBody"])
         )
 
-    for index, (record, path) in enumerate(zip(records, paths, strict=True), start=1):
+    if not photos:
+        story.append(Paragraph(
+            "При выбранном пороге модель не обнаружила дефектов. "
+            "Фотографии в отчёт не включены.", styles["RVBody"],
+        ))
+
+    for (index, record), path in zip(photos, paths, strict=True):
         story.append(PageBreak())
         detections = record["detections"]
         image_name = escape(record["image_name"])
@@ -350,38 +359,30 @@ def create_pdf(
             Paragraph("Обнаруженные объекты", styles["RVHeading"])
         )
 
-        if not detections:
-            section.append(
-                Paragraph(
-                    "При выбранном пороге модель не обнаружила дефектов.",
-                    styles["RVBody"],
-                )
-            )
-        else:
-            detection_data = [[
-                "№",
-                "Класс дефекта",
-                "Уверенность",
-                "Рамка (x1, y1, x2, y2), px",
-            ]]
+        detection_data = [[
+            "№",
+            "Класс дефекта",
+            "Уверенность",
+            "Рамка (x1, y1, x2, y2), px",
+        ]]
 
-            for detection_index, detection in enumerate(
-                detections,
-                start=1,
-            ):
-                detection_data.append([
-                    str(detection_index),
-                    CLASSES[detection["class_id"]].label,
-                    f"{detection['confidence']:.1%}",
-                    ", ".join(f"{coord:.1f}" for coord in detection["bbox"]),
-                ])
+        for detection_index, detection in enumerate(
+            detections,
+            start=1,
+        ):
+            detection_data.append([
+                str(detection_index),
+                CLASSES[detection["class_id"]].label,
+                f"{detection['confidence']:.1%}",
+                ", ".join(f"{coord:.1f}" for coord in detection["bbox"]),
+            ])
 
-            section.append(
-                _make_table(
-                    detection_data,
-                    widths=[12 * mm, 52 * mm, 30 * mm, 76 * mm],
-                )
+        section.append(
+            _make_table(
+                detection_data,
+                widths=[12 * mm, 52 * mm, 30 * mm, 76 * mm],
             )
+        )
 
         story.extend(section)
 
