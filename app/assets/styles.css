@@ -25,12 +25,12 @@ html[data-rv=dark] .rv-hero svg{opacity:.63}
 [data-testid="stFileUploaderDropzone"]:hover{border-color:var(--accent)}
 [data-testid="stFileUploaderDropzoneInstructions"] svg{color:var(--accent)}
 [data-testid="stFileUploaderDropzoneInstructions"] span:not([data-testid="stIconMaterial"]),[data-testid="stFileUploaderDropzoneInstructions"] small,[data-testid="stFileUploaderDropzone"] button[kind="secondary"]{font-size:0!important}
-[data-testid="stFileUploaderDropzoneInstructions"] span:not([data-testid="stIconMaterial"])::after{content:"Перетащите фото или ZIP-архив";font:600 16px var(--face);color:var(--ink)}
-[data-testid="stFileUploaderDropzoneInstructions"] span:not([data-testid="stIconMaterial"])::before{content:"JPG, JPEG, PNG  ·  до 512 МБ";font:13px var(--face);color:var(--muted);order:2}
+[data-testid="stFileUploaderDropzoneInstructions"] span:not([data-testid="stIconMaterial"])::after{content:"Перетащите фото, папку или ZIP";font:600 16px var(--face);color:var(--ink)}
+[data-testid="stFileUploaderDropzoneInstructions"] span:not([data-testid="stIconMaterial"])::before{content:"JPG, JPEG, PNG  ·  ZIP до 512 МБ";font:13px var(--face);color:var(--muted);order:2}
 [data-testid="stFileUploaderDropzone"] button[kind="secondary"]>div{display:none}
 [data-testid="stFileUploaderDropzone"]>span{order:2}
 [data-testid="stFileUploaderDropzoneInstructions"] span{display:flex;flex-direction:column;gap:4px}
-[data-testid="stFileUploaderDropzone"] button[kind="secondary"]::after{content:"Выбрать файл";font:600 14px var(--face)}
+[data-testid="stFileUploaderDropzone"] button[kind="secondary"]::after{content:"Выбрать файлы";font:600 14px var(--face)}
 [data-testid="stFileUploaderDropzone"] button[kind="secondary"],[data-testid="stBaseButton-secondary"]{border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;white-space:nowrap}
 [data-testid="stBaseButton-secondary"]:hover,[data-testid="stFileUploaderDropzone"] button[kind="secondary"]:hover{border-color:var(--accent);color:var(--accent)}
 .st-key-folder button{width:100%;min-height:110px;white-space:normal;flex-direction:column;gap:4px;background:var(--soft);border-radius:16px}
@@ -156,3 +156,6 @@ html[data-rv=dark] [data-testid=stDateInputCalendar] :is(button,th,[role=button]
 html[data-rv=dark] [data-testid=stDateInputCalendar] [data-outside-month] {opacity:.55}
 html[data-rv=dark] [data-testid=stDateInputCalendar] :is([data-selected],[data-hovered]) {
   color:var(--accent)!important;background:var(--hero)!important}
+
+.st-key-imports button[kind=tertiary] {color:var(--accent)}
+html[data-rv=dark] [data-testid=stFileUploaderFile] {background:var(--panel);color:var(--ink)}

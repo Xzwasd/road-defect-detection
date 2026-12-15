@@ -1,4 +1,5 @@
 """Local and in-memory inputs. ZIP member names are never used as disk paths."""
+from collections.abc import Iterable
 from contextlib import nullcontext
 from dataclasses import dataclass
 from io import BytesIO
@@ -64,6 +65,27 @@ def from_upload(name: str, data: bytes) -> Collection:
     if file.suffix.lower() not in FORMATS:
         raise ValueError("Выберите JPG, JPEG, PNG или ZIP.")
     return Collection(file.name, [Entry(file.name, data)])
+
+
+def from_uploads(files: Iterable[tuple[str, bytes]]) -> Collection:
+    """Combine the browser selection without deduplicating equal base names."""
+    items = []
+    total = 0
+    archive = None
+    for name, data in files:
+        if archive or PureWindowsPath(name).suffix.lower() == ".zip" and items:
+            raise ValueError("Загрузите один ZIP отдельно от других файлов.")
+        source = from_upload(name, data)
+        if source.archive is not None:
+            archive = source
+            continue
+        total += len(data)
+        if len(items) >= 10_000 or total > MAX_ARCHIVE:
+            raise ValueError("Для более чем 10 000 фото или 4 ГБ используйте «Выбрать папку».")
+        items.extend(source.items)
+    if archive:
+        return archive
+    return Collection(items[0].name if len(items) == 1 else "Выбранные снимки", items)
 
 
 def from_folder(folder: Path) -> Collection:

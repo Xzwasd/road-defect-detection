@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from app.uploader import choose_folder, from_folder, from_upload
+from app.uploader import choose_folder, from_folder, from_upload, from_uploads
 
 
 def photo(fmt="PNG"):
@@ -32,6 +32,17 @@ class InputTests(unittest.TestCase):
             self.assertEqual(source.items[0].read(None).size, (240, 120))
         with self.assertRaises(ValueError):
             from_upload("bad.jpg", photo()).items[0].read(None)
+
+    def test_multiple_uploads(self):
+        files = [("a/1.png", photo()), ("b/1.png", photo()), ("двор.JPG", photo("JPEG"))]
+        source = from_uploads(iter(files))
+        self.assertEqual([item.name for item in source.items], ["1.png", "1.png", "двор.JPG"])
+        self.assertTrue(all(item.read(None).size == (240, 120) for item in source.items))
+        archive = ("фото.zip", bundle({"a.png": photo()}).archive)
+        self.assertEqual(from_uploads([archive]).items[0].name, "a.png")
+        for group in [[], [archive, archive], [archive, *files], [*files, archive]]:
+            with self.assertRaises(ValueError):
+                from_uploads(group)
 
     def test_folder(self):
         with TemporaryDirectory() as temp:

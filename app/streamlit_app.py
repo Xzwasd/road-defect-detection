@@ -11,7 +11,7 @@ from app.analytics import render_dashboard
 from app.gallery import show_gallery
 from app.settings import check_folder, show_header
 from app.pipeline import process
-from app.uploader import choose_folder, from_upload
+from app.uploader import choose_folder, from_uploads
 from model.inference import configuration, get_detector
 from shared.contracts import ROOT
 
@@ -42,13 +42,18 @@ def select(source):
 
 
 def upload():
-    file = state.get(f"file_{state.generation}")
+    files = state.get(f"file_{state.generation}")
     select(None)
-    if file:
+    if files:
         try:
-            select(from_upload(file.name, file.getvalue()))
+            select(from_uploads((file.name, file.getvalue()) for file in files))
         except ValueError as error:
             state.notice = str(error)
+
+
+def clear_queue():
+    state.generation += 1
+    select(None)
 
 
 def pick_folder():
@@ -79,15 +84,18 @@ def main():
     with st.container(key="imports"):
         st.html('<div class="rv-label">Загрузка фотографий</div>')
         left, right = st.columns([3.5, 1])
-        left.file_uploader("Фотография или ZIP", type=["jpg", "jpeg", "png", "zip"],
+        left.file_uploader("Фотографии, папка или ZIP", type=["jpg", "jpeg", "png", "zip"],
                            key=f"file_{state.generation}", label_visibility="collapsed",
-                           on_change=upload, max_upload_size=512)
+                           on_change=upload, accept_multiple_files=True, max_upload_size=512)
         right.button("Выбрать папку", key="folder", on_click=pick_folder, width="stretch")
         if state.notice:
             st.warning(state.notice)
-        if state.source:
-            st.html(f'<div class="rv-hint">{escape(state.source.label)} · '
-                    f'Фотографий в очереди — {len(state.source.items)}</div>')
+        if state.source or state.get(f"file_{state.generation}"):
+            with st.container(horizontal=True, vertical_alignment="center"):
+                if state.source:
+                    st.html(f'<div class="rv-hint">{escape(state.source.label)} · '
+                            f'Фотографий в очереди — {len(state.source.items)}</div>')
+                st.button("Очистить очередь", type="tertiary", on_click=clear_queue)
         controls, start = st.columns([3.5, 1], vertical_alignment="center")
         threshold = controls.slider("Порог уверенности", 1, 100, default, format="%d%%",
                                     key="threshold") / 100
