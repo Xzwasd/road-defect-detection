@@ -5,8 +5,16 @@ import plotly.graph_objects as go
 from shared.classes import CLASSES
 
 
-BLUE = "#2563EB"
-GRAY = "#A1A1AA"
+# Chart fills are softer than the high-contrast outlines on annotated photographs.
+BLUE = "#95B7E5"
+GRAY = "#C4C8D1"
+CLASS_FILLS = {
+    0: "#B3ABDD",
+    1: "#8CCFC5",
+    2: "#EEC28E",
+    3: "#ADB5C6",
+    4: "#EAA19B",
+}
 
 
 def apply_layout(fig, height=300):
@@ -59,7 +67,7 @@ def plot_detections_by_class(statistics):
                 x=[count],
                 y=[class_name],
                 orientation="h",
-                marker_color=CLASSES[class_id].color,
+                marker_color=CLASS_FILLS[class_id],
                 customdata=[[class_id, values["percentage"], values["images_count"]]],
                 text=[str(count)],
                 textposition="outside",
@@ -81,6 +89,8 @@ def plot_detections_by_class(statistics):
         bargap=0.4,
     )
 
+    maximum = max((row["count"] for row in statistics.values()), default=0)
+    fig.update_xaxes(range=[0, max(1, maximum * 1.17)], dtick=1 if maximum < 6 else None)
     fig.update_yaxes(autorange="reversed")
 
     return apply_layout(fig, 320)
@@ -106,6 +116,7 @@ def plot_detection_ratio(statistics):
                     line=dict(width=1, color="rgba(128,128,128,0.15)"),
                 ),
                 textinfo="value",
+                textfont=dict(color="#26334A"),
                 hovertemplate=(
                     "<b>%{label}</b><br>"
                     "Фотографий: %{value}<br>"
@@ -201,7 +212,7 @@ def plot_top_images(statistics):
                         for image in statistics
                     ],
                     orientation="h",
-                    marker_color=CLASSES[class_id].color,
+                    marker_color=CLASS_FILLS[class_id],
                     customdata=[
                         [
                             image["output_path"],
@@ -241,18 +252,20 @@ def plot_top_images(statistics):
 
     fig.update_layout(
         barmode="stack",
-        legend=dict(itemclick=False, itemdoubleclick=False),
+        legend=dict(itemclick=False, itemdoubleclick=False, traceorder="normal",
+                    orientation="h", y=-0.30),
         showlegend=True,
-        legend_title="Тип дефекта",
         xaxis_title="Количество объектов",
         yaxis_title=None,
         clickmode="event+select",
         bargap=0.35,
     )
 
-    fig.update_yaxes(autorange="reversed")
+    labels = [_image_label(image) for image in statistics]
+    fig.update_yaxes(autorange="reversed", tickmode="array", tickvals=labels,
+                     ticktext=[s if len(s) <= 23 else s[:15] + "…" + s[-7:] for s in labels])
 
     return apply_layout(
         fig,
-        max(300, len(statistics) * 65),
+        max(330, len(statistics) * 72),
     )
