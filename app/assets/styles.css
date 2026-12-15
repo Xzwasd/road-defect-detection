@@ -35,7 +35,7 @@ html[data-rv=dark] .rv-hero svg{opacity:.63}
 [data-testid="stBaseButton-secondary"]:hover,[data-testid="stFileUploaderDropzone"] button[kind="secondary"]:hover{border-color:var(--accent);color:var(--accent)}
 .st-key-folder button{width:100%;min-height:110px;white-space:normal;flex-direction:column;gap:4px;background:var(--soft);border-radius:16px}
 .st-key-folder button::before{content:"";width:25px;height:21px;background:var(--accent);clip-path:polygon(0 0,38% 0,51% 16%,100% 16%,100% 100%,0 100%);border-radius:4px}
-[data-testid="stBaseButton-primary"]{background:#007aff;color:#fff;border:0;border-radius:13px;min-height:48px;transition:background .15s}
+[data-testid="stBaseButton-primary"]{background:#007aff;color:#fff;border:0;border-radius:13px;min-height:48px}
 [data-testid="stBaseButton-primary"]:hover{background:#0064d3}
 [data-testid="stBaseButton-primary"]:disabled{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
 [data-testid="stButton"] button p{font-size:15px;font-weight:600}
@@ -124,10 +124,6 @@ html[data-rv=dark] :is(.stTextInput,.stNumberInput) :is(input,button,button svg)
 [data-testid="stDialog"] [data-testid=stTextInputRootElement] input {
   background:transparent!important;color:var(--ink)!important}
 [data-testid="stDialog"] input::placeholder {color:var(--muted)!important}
-@media (prefers-reduced-motion:no-preference) {
-  [data-testid="stDialog"] [role=dialog] {animation:rv-enter .30s cubic-bezier(.2,0,0,1)}
-  @keyframes rv-enter {from {opacity:0;translate:0 9px} to {opacity:1;translate:0 0}}
-}
 [data-testid="stDialog"] :has(> [role=dialog]) {background:transparent!important;box-shadow:none!important}
 [data-testid="stDialog"] [role=dialog] {outline:none!important}
 [data-testid="stDialog"] [data-testid=stCaptionContainer] * {color:var(--muted)!important}
@@ -158,7 +154,11 @@ html[data-rv=dark] [data-testid=stDateInputCalendar] :is([data-selected],[data-h
   color:var(--accent)!important;background:var(--hero)!important}
 
 .st-key-imports button[kind=tertiary] {color:var(--accent)}
-html[data-rv=dark] [data-testid=stFileUploaderFile] {background:var(--panel);color:var(--ink)}
+html[data-rv=dark] [data-testid=stFileChip] {
+  background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-rv=dark] [data-testid=stFileChip] > :first-child {background:var(--hero);color:var(--accent)}
+html[data-rv=dark] [data-testid=stFileChip] :is([data-testid=stFileChipName],small) {color:var(--ink)}
+html[data-rv=dark] [data-testid=stFileChip] [data-testid=stFileChipName] + * {color:var(--muted)}
 
 /* Dashboard grids fit four summary tiles and two charts across on desktop. */
 .st-key-resultsbox {background:var(--ground);border:0;box-shadow:none;padding:18px 0}
@@ -223,3 +223,56 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
 .st-key-resultsbox [data-testid=stHorizontalBlock]:has(> .st-key-analytics_reset) {
   justify-content:space-between}
 .st-key-resultsbox h2 {padding:0!important;font-size:24px;letter-spacing:-.6px}
+
+/* Subtle feedback, followed by a single entrance when a section is mounted. */
+@media (prefers-reduced-motion:no-preference) {
+  :root {
+    --rv-ease:cubic-bezier(.2,0,0,1);
+    --rv-quick:120ms;
+    --rv-standard:220ms;
+    --rv-slow:320ms;
+  }
+  @keyframes rv-enter {
+    from {opacity:0;translate:0 9px}
+    to {opacity:1;translate:0 0}
+  }
+  @keyframes rv-focus {
+    from {opacity:0;scale:1.13}
+    to {opacity:1;scale:1}
+  }
+  .rv-hero,.rv-gallery,[data-testid=stDialog] [role=dialog] {
+    animation:rv-enter var(--rv-slow) var(--rv-ease) backwards}
+  .rv-hero rect {
+    transform-box:fill-box;transform-origin:center;
+    animation:rv-focus var(--rv-standard) var(--rv-ease) 200ms backwards}
+  .rv-hero rect + rect {animation-delay:300ms}
+  .st-key-imports,.st-key-rv_metrics,.st-key-rv_charts > *,.rv-table,[data-testid=stAlert],
+  [data-testid=stFileChips] {
+    animation:rv-enter var(--rv-standard) var(--rv-ease) backwards}
+  .st-key-imports {animation-delay:80ms}
+  .st-key-rv_charts > :nth-child(-n+2) {animation-delay:120ms}
+  .st-key-rv_charts > :nth-child(n+3) {animation-delay:340ms}
+  .rv-settings svg,.st-key-folder button::before {
+    transition:rotate var(--rv-standard) var(--rv-ease),translate var(--rv-standard) var(--rv-ease)}
+  .rv-settings:is(:hover,:focus-visible) svg {rotate:32deg}
+  .st-key-folder button:is(:hover,:focus-visible)::before {translate:0 -3px}
+  :is(.rv-settings,.rv-gallery button,[data-testid=stButton] button,
+      [data-testid=stFormSubmitButton] button,[data-testid=stDownloadButton] button,
+      [data-testid=stFileUploaderDropzone] button) {
+    transition:scale var(--rv-standard) var(--rv-ease),box-shadow var(--rv-standard) var(--rv-ease),
+               background-color 90ms ease-out,color 90ms ease-out,border-color 90ms ease-out}
+  :is(.rv-settings,.rv-gallery button,[data-testid=stButton] button,
+      [data-testid=stFormSubmitButton] button,[data-testid=stDownloadButton] button,
+      [data-testid=stFileUploaderDropzone] button):enabled:active {
+    scale:.98;transition-duration:var(--rv-quick)}
+  :is([data-testid=stApp],.st-key-imports,.st-key-resultsbox,.rv-gallery,.rv-hero,
+      .st-key-rv_metrics [data-testid=stMetric],.st-key-rv_charts > *) {
+    transition:background-color var(--rv-standard) var(--rv-ease),
+               border-color var(--rv-standard) var(--rv-ease),color var(--rv-standard) var(--rv-ease)}
+  [data-testid=stFileUploaderDropzone] {
+    transition:background-color 90ms ease-out,border-color 90ms ease-out}
+  [data-testid=stFileUploaderDropzone]:hover {
+    background-color:color-mix(in srgb,var(--accent) 5%,var(--soft))}
+  .st-key-rv_charts .barlayer .point path {transition:filter 90ms ease-out}
+  .st-key-rv_charts .barlayer .point path:hover {filter:brightness(1.05)}
+}

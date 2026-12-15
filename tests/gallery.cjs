@@ -9,6 +9,7 @@ async function test(page) {
     contentType:"image/svg+xml",
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect x="100" y="100" width="320" height="240" fill="none" stroke="#ff3b30" stroke-width="5"/></svg>'
   }));
+  await page.emulateMedia({reducedMotion:"no-preference"});
   await page.setContent('<style>'+read("styles.css")+read("gallery.css")+'</style>'+read("gallery.html"));
   await page.addScriptTag({type:"module", content:read("gallery.js").replace("export default function", "window.render = function")});
   await page.waitForFunction(()=>window.render);
@@ -24,10 +25,25 @@ async function test(page) {
   const first = page.locator(".rv-preview .rv-card").first();
   await first.waitFor();
   await first.locator("img").evaluate(img=>img.decode());
+  const motion = () => page.locator(".rv-gallery").evaluate(el=>getComputedStyle(el).animationName);
+  assert.equal(await motion(),"rv-enter");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await motion(),"none");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.locator(".rv-gallery").evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
   const thumbnail = await first.locator("img").boundingBox();
   await page.mouse.move(thumbnail.x+thumbnail.width/8,thumbnail.y+thumbnail.height/2);
   await first.locator(".rv-tooltip").waitFor({timeout:3000});
   assert.ok(await page.locator(".rv-preview .rv-card").count() < 6);
+  await first.click();
+  await page.keyboard.press("ArrowRight");
+  await page.locator('.rv-stage img[data-direction="next"]').waitFor();
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.keyboard.press("ArrowLeft");
+  const previous = page.locator('.rv-stage img[data-direction="prev"]');
+  await previous.waitFor();
+  assert.equal(await previous.evaluate(el=>getComputedStyle(el).animationName),"none");
+  await page.keyboard.press("Escape");
   await page.locator(".rv-all").click();
   const cards = page.locator(".rv-catalog .rv-card");
   assert.equal(await cards.count(),24);

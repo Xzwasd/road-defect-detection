@@ -118,7 +118,8 @@ def _render_charts(metrics):
         return
     with st.container(horizontal=True, key="rv_charts"):
         with st.container(key="rv_types"):
-            _heading("Обнаружения по типам", "Выберите полосу для фильтрации снимков")
+            _heading("Обнаружения по типам", "Выберите полосу для фильтрации снимков"
+                     if metrics["total_detections"] else "По всей текущей выборке")
             if metrics["total_detections"]:
                 _chart(plot_detections_by_class(metrics["class_statistics"]), "class", interactive=True)
             else:

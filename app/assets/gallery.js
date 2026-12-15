@@ -17,7 +17,7 @@ export default function ({parentElement, data}) {
   find(".rv-total").textContent = photos.length;
 
   // The JPEG already contains the boxes. Hit-test with the actual displayed dimensions.
-  function frame(photo, large) {
+  function frame(photo, large, direction) {
     const area = el("div", "rv-frame");
     const [w,h] = photo.size;
     area.style.setProperty("--ratio", String(w/h));
@@ -25,6 +25,9 @@ export default function ({parentElement, data}) {
     image.alt = photo.name;
     image.loading = large ? "eager" : "lazy";
     image.decoding = "async";
+    if (direction) {
+      image.onload = () => { image.dataset.direction = direction; };
+    }
     image.src = base + (large ? "" : "thumb-") + photo.file;
     const hint = el("span", "rv-tooltip");
     hint.hidden = true;
@@ -52,11 +55,12 @@ export default function ({parentElement, data}) {
   }
 
   function show(index) {
+    const direction = viewer.open && active.length > 1 ? (index < position ? "prev" : "next") : null;
     position = (index+active.length) % active.length;
     const photo = active[position];
     find(".rv-name").textContent = photo.name;
     find(".rv-index").textContent = (position+1) + " / " + active.length;
-    find(".rv-stage").replaceChildren(frame(photo, true));
+    find(".rv-stage").replaceChildren(frame(photo, true, direction));
     find(".rv-prev").disabled = find(".rv-next").disabled = active.length < 2;
     if (!viewer.open) viewer.showModal();
   }
