@@ -204,7 +204,10 @@ def _render_details(details):
     )
     if len(matches):
         display.insert(0, "Выбор на графике", ["→" if path == focus else "" for path in rows["output_path"]])
-    st.dataframe(display, width="stretch", hide_index=True)
+    # A native table follows the browser theme instantly, including sticky headers.
+    table = display.to_html(index=False, border=0, escape=True, classes="rv-details")
+    st.html(f'<div class="rv-table" tabindex="0" role="region" '
+            f'aria-label="Детализация по снимкам">{table}</div>')
     st.markdown("**Отметьте фотографии для отдельного экспорта**")
     left, right = st.columns(2)
     left.button("Выбрать все на странице", on_click=_select_page,

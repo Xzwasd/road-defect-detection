@@ -92,3 +92,22 @@ html[data-rv=dark] [role=listbox] [role=option] {
   background:var(--panel)!important;color:var(--ink)!important}
 html[data-rv=dark] [role=listbox] :is([data-focused],[aria-selected=true],[role=option]:hover) {
   background:var(--soft)!important;color:var(--accent)!important}
+
+.rv-table {max-height:400px;overflow:auto;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);color:var(--ink);scrollbar-color:var(--muted) var(--soft)}
+.rv-table .rv-details {font:14px/1.45 var(--face);width:100%;border-spacing:0;border-collapse:separate;
+  background:var(--panel);color:var(--ink);margin:0}
+.rv-table .rv-details :is(th,td) {text-align:left;padding:10px 12px;vertical-align:middle;
+  border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;min-width:105px}
+.rv-table .rv-details th {position:sticky;top:0;background:var(--soft);font-weight:600;white-space:nowrap}
+.rv-table .rv-details :is(th,td):first-child {min-width:55px}
+.rv-table .rv-details td:nth-child(2) {min-width:215px}
+.rv-table .rv-details tr:last-child td {border-bottom:0}
+.rv-table .rv-details tbody tr:hover {background:var(--soft)}
+html[data-rv=dark] :is([data-testid=stTextInputRootElement],[data-testid=stNumberInputContainer]) {
+  background:var(--soft)!important;border:1px solid var(--line)!important;box-shadow:none!important;
+  color:var(--ink)!important;border-radius:10px}
+html[data-rv=dark] :is([data-testid=stTextInputRootElement],[data-testid=stNumberInputContainer]):focus-within {
+  border-color:var(--accent)!important}
+html[data-rv=dark] :is(.stTextInput,.stNumberInput) :is(input,button,button svg) {
+  color:var(--ink)!important;background:transparent!important;box-shadow:none!important}
