@@ -70,6 +70,27 @@ def _prepare_zip(records, pdf, directory, folder):
         progress.empty()
 
 
+@st.dialog("Параметры отчёта")
+def _report_dialog(signature, with_zip):
+    st.caption("Все поля необязательны. Можно сразу сформировать отчёт.")
+    with st.form("report_details", clear_on_submit=True, border=False):
+        city = st.text_input("Город", placeholder="Например, Сыктывкар", max_chars=90)
+        location = st.text_input("Участок", placeholder="Улица или отрезок дороги", max_chars=160)
+        author = st.text_input("Исполнитель", placeholder="Фамилия и инициалы", max_chars=100)
+        date = st.date_input("Дата обследования", value=None, format="DD.MM.YYYY",
+                             min_value="1900-01-01", max_value="2100-12-31")
+        submit, cancel = st.columns([3, 2])
+        prepare = submit.form_submit_button("Сформировать", width="stretch", type="primary")
+        back = cancel.form_submit_button("Отмена", width="stretch")
+    if back:
+        st.rerun()
+    if prepare:
+        metadata = dict(city=city.strip(), location=location.strip(), author=author.strip(),
+                        date=date.strftime("%d.%m.%Y") if date else "")
+        st.session_state.analytics_report_request = (signature, with_zip, metadata)
+        st.rerun()
+
+
 def render_export(results, metrics, selected):
     st.markdown("### Экспорт")
     state = st.session_state
@@ -116,14 +137,23 @@ def render_export(results, metrics, selected):
     left, right = st.columns(2)
     want_pdf = left.button("Подготовить PDF-отчёт", width="stretch")
     want_zip = right.button("Создать ZIP", width="stretch")
+    request = state.pop("analytics_report_request", None)
+    if want_pdf or (want_zip and include_pdf):
+        _report_dialog(signature, want_zip)
+        return
+    if request and request[0] == signature:
+        _, want_zip, metadata = request
+        want_pdf = True
+        if include_pdf:
+            state.pop("analytics_zip", None)
     try:
-        if want_pdf or (want_zip and include_pdf and "analytics_pdf" not in state):
+        if want_pdf:
             with st.spinner("Формируем PDF-отчёт…"):
                 state.analytics_pdf = create_pdf(
                     records, confidence_threshold=threshold, model_name=model, run_directory=directory,
-                    total_run_images=len(results),
+                    total_run_images=len(results), metadata=metadata,
                 )
-                if want_pdf:
+                if not want_zip:
                     _save_copy(folder, f"RoadVision_Отчёт_{stamp}.pdf", state.analytics_pdf)
         if want_zip:
             pdf = state.get("analytics_pdf") if include_pdf else None

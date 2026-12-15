@@ -131,3 +131,28 @@ html[data-rv=dark] :is(.stTextInput,.stNumberInput) :is(input,button,button svg)
 [data-testid="stDialog"] :has(> [role=dialog]) {background:transparent!important;box-shadow:none!important}
 [data-testid="stDialog"] [role=dialog] {outline:none!important}
 [data-testid="stDialog"] [data-testid=stCaptionContainer] * {color:var(--muted)!important}
+[data-testid=stDialog] :is(.stTextInput,.stDateInput) input {
+  color:var(--ink)!important;background:transparent!important}
+[data-testid=stDialog] :is([data-testid=stDateInput] [role=group],[data-baseweb=input],
+  [data-testid=stDateInput] [data-baseweb=base-input]) {
+  background:var(--soft)!important;color:var(--ink)!important;border-color:var(--line)!important}
+[data-testid=stDialog] [data-testid=stDateInput] button {color:var(--ink)!important;background:transparent!important}
+[data-testid=stDialog] [data-testid=stFormSubmitButton] button {border-radius:12px;min-height:44px}
+[data-testid=stDialog] [data-testid=stFormSubmitButton] button[kind=secondaryFormSubmit] {
+  background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+[data-testid=stDialog] [data-testid=stDateInputField] {
+  background:var(--soft)!important;border:1px solid var(--line)!important;
+  border-radius:10px;box-shadow:none!important;color:var(--ink)!important}
+[data-testid=stDialog] [data-testid=stDateInputField]:focus-within {border-color:var(--accent)!important}
+[data-testid=stDialog] [data-testid=stDateInputField] :is(span,svg) {color:var(--ink)!important}
+[data-testid=stDialog] [data-testid=stDateInputField] [data-placeholder] {color:var(--muted)!important}
+[data-testid=stDialog] [data-testid=stDateInputField] [role=spinbutton]:focus {background:var(--hero)!important}
+[data-testid=stDialog] [data-testid=InputInstructions] {display:none}
+html[data-rv=dark] [data-testid=stDateInputCalendar] {
+  background:var(--panel)!important;border:1px solid var(--line);border-radius:14px;
+  color:var(--ink)!important;box-shadow:0 12px 32px #0004}
+html[data-rv=dark] [data-testid=stDateInputCalendar] :is(button,th,[role=button],svg,span) {
+  color:var(--ink)!important;background-color:transparent!important}
+html[data-rv=dark] [data-testid=stDateInputCalendar] [data-outside-month] {opacity:.55}
+html[data-rv=dark] [data-testid=stDateInputCalendar] :is([data-selected],[data-hovered]) {
+  color:var(--accent)!important;background:var(--hero)!important}

@@ -96,6 +96,7 @@ render_dashboard(st.session_state.records)
         with patch("app.analytics.panel.create_pdf", wraps=create_pdf) as pdf, \
                 patch.object(report, "_make_table", wraps=report._make_table) as tables:
             self.click(app, "Создать ZIP")
+            self.click(app, "Сформировать")
             summary = dict(tables.call_args_list[1].args[0])
             self.assertEqual(summary["Всего обнаруженных объектов"], "3")
             self.assertEqual(summary["Фотографии с обнаружениями"], "1")
@@ -113,11 +114,30 @@ render_dashboard(st.session_state.records)
         self.assertNotIn("analytics_zip", app.session_state)
         self.assertNotIn("analytics_pdf", app.session_state)
         self.click(app, "Подготовить PDF-отчёт")
+        self.click(app, "Сформировать")
         app.session_state["records"] = sample("another-run")
         app.run()
         self.assertFalse(app.exception)
         self.assertNotIn("analytics_pdf", app.session_state)
         self.assertEqual(app.selectbox[0].value, "Все снимки")
+
+    def test_report_form_and_cancel(self):
+        from datetime import date
+
+        app = self.dashboard()
+        self.click(app, "Подготовить PDF-отчёт")
+        self.click(app, "Отмена")
+        self.assertNotIn("analytics_pdf", app.session_state)
+        self.click(app, "Подготовить PDF-отчёт")
+        app.text_input[0].input(" Сыктывкар ")
+        app.text_input[1].input("Участок 4 & 5")
+        app.text_input[2].input("Исполнитель")
+        app.date_input[0].set_value(date(2026, 12, 15))
+        with patch("app.analytics.panel.create_pdf", wraps=create_pdf) as pdf:
+            self.click(app, "Сформировать")
+            self.assertEqual(pdf.call_args.kwargs["metadata"], dict(
+                city="Сыктывкар", location="Участок 4 & 5", author="Исполнитель", date="15.12.2026",
+            ))
 
     def test_selection_paging_and_reset(self):
         records = self.records + [
@@ -163,6 +183,7 @@ render_dashboard(st.session_state.records)
         app.radio[0].set_value("Отмеченные снимки").run()
         with patch("app.analytics.panel.create_pdf", wraps=create_pdf) as pdf:
             self.click(app, "Подготовить PDF-отчёт")
+            self.click(app, "Сформировать")
             self.assertEqual(pdf.call_args.args[0], self.records[2:])
         app.checkbox[0].check().run()
         self.assertNotIn("analytics_pdf", app.session_state)

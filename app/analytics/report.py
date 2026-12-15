@@ -249,6 +249,9 @@ def create_pdf(
         ["Дата обследования", str(metadata.get("date") or "Не указана")],
     ]
 
+    for row in details[4:]:
+        row[1] = Paragraph(escape(row[1]), styles["RVBody"])
+
     story.append(
         _make_table(
             details,
