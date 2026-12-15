@@ -134,7 +134,7 @@ def render_export(results, metrics, selected):
         st.text(folder)
     if error := state.pop("analytics_copy_error", None):
         st.error(f"Ошибка сохранения копии CSV. {error}")
-    st.download_button("Скачать отчёт CSV", data=csv, file_name=csv_name, mime="text/csv",
+    st.download_button("Скачать отчёт CSV", key="rv_csv", data=csv, file_name=csv_name, mime="text/csv",
                        width="stretch", on_click=_save_csv if folder else "ignore",
                        args=(folder, csv_name, csv) if folder else None)
     left, right = st.columns(2)

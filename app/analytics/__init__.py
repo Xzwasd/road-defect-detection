@@ -227,11 +227,18 @@ def _render_details(details):
     table = display.to_html(index=False, border=0, escape=True, classes="rv-details")
     st.html(f'<div class="rv-table" tabindex="0" role="region" '
             f'aria-label="Детализация по снимкам">{table}</div>')
-    st.markdown("**Отметьте фотографии для отдельного экспорта**")
-    left, right = st.columns(2)
-    left.button("Выбрать все на странице", on_click=_select_page,
-                args=(rows["output_path"].tolist(),), width="stretch")
-    right.button("Снять все отметки", on_click=_clear_selected, width="stretch")
+    count = len(state.analytics_selected)
+    with st.popover(f"Снимки для экспорта · выбрано {count}", icon=":material/checklist:",
+                    key="rv_picker", width="stretch"):
+        left, right = st.columns(2)
+        left.button("Выбрать все на странице", on_click=_select_page,
+                    args=(rows["output_path"].tolist(),), width="stretch")
+        right.button("Снять все отметки", on_click=_clear_selected, width="stretch")
+        with st.container(height=260, border=False, key="rv_choices"):
+            _photo_choices(rows, focus)
+
+
+def _photo_choices(rows, focus):
     for _, row in rows.iterrows():
         path = row["output_path"]
         key = f"analytics_select_{path}"
@@ -240,7 +247,6 @@ def _render_details(details):
         label = f"№{row['№']} · {row['Имя фото']} · объектов {row['Объектов']}"
         st.checkbox(("→ " if path == focus else "") + label, key=key,
                     on_change=_select_one, args=(path, key))
-    st.caption(f"Выбрано для экспорта: {len(state.analytics_selected)}")
 
 
 def _clear_focus():

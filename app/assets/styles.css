@@ -276,3 +276,13 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
   .st-key-rv_charts .barlayer .point path {transition:filter 90ms ease-out}
   .st-key-rv_charts .barlayer .point path:hover {filter:brightness(1.05)}
 }
+
+.st-key-rv_csv button p {font:700 15px var(--face)}
+.st-key-rv_picker button {background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  min-height:44px;color:var(--ink);font-weight:600}
+.st-key-rv_picker button:hover {border-color:var(--accent);color:var(--accent)}
+[data-testid=stPopoverBody]:has(.st-key-rv_choices) {
+  color:var(--ink);background:var(--panel);border-color:var(--line)}
+.st-key-rv_choices {scrollbar-color:var(--muted) var(--panel);gap:4px}
+.st-key-rv_choices [data-testid=stCheckbox] p {color:var(--ink);overflow-wrap:anywhere}
+.st-key-rv_choices [data-testid=stCheckbox]:hover {background:var(--soft);border-radius:8px}
