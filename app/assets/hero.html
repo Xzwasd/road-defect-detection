@@ -17,6 +17,11 @@
         <stop offset=".48" stop-color="#7EB8FF" stop-opacity=".18"/>
         <stop offset="1" stop-color="#568DFF" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="rv-tail">
+        <stop stop-color="#FFFCE7"/>
+        <stop offset=".35" stop-color="#C9E9FF" stop-opacity=".76"/>
+        <stop offset="1" stop-color="#90CAFF" stop-opacity="0"/>
+      </linearGradient>
       <path id="rv-glint" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5Z"/>
       <linearGradient id="fade"><stop stop-color="var(--hero)"/><stop offset=".48" stop-color="var(--hero)" stop-opacity="0"/></linearGradient>
       <linearGradient id="asphalt" x2=".15" y2="1"><stop stop-color="#83A5C8"/><stop offset="1" stop-color="#28466F"/></linearGradient>
@@ -40,6 +45,14 @@
       <use href="#rv-glint" x="399" y="63"/>
       <use href="#rv-glint" x="519" y="39"/>
       <use href="#rv-glint" x="573" y="26"/>
+    </g>
+    <!-- The landscape below masks the end of the meteor's path. -->
+    <g transform="translate(432 18) rotate(-23)">
+      <g class="rv-meteor">
+        <path d="M0-1.6 78 0 0 1.6Z" fill="url(#rv-tail)"/>
+        <circle r="10" fill="url(#rv-halo)"/>
+        <circle r="2" fill="#FFFCE7"/>
+      </g>
     </g>
     <g class="rv-moon">
       <circle cx="457" cy="62" r="84" fill="url(#rv-halo)"/>

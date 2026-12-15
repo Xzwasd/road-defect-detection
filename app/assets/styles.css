@@ -34,6 +34,7 @@ html[data-rv=dark] .rv-hero #asphalt stop:last-child {stop-color:#152849}
 .rv-hero :is(.rv-night,.rv-stars,.rv-moon) {opacity:0}
 .rv-moon {transform:translate(12px,60px)}
 .rv-stars {transform:translateY(6px)}
+.rv-meteor {opacity:0}
 html[data-rv=dark] .rv-hero :is(.rv-night,.rv-stars,.rv-moon) {opacity:1;transform:none}
 html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
 @media (prefers-reduced-motion:no-preference) {
@@ -46,6 +47,32 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
     transition:transform 460ms var(--rv-ease) 200ms,opacity 310ms ease-out 200ms}
   html[data-rv=dark] .rv-hero .rv-stars {
     transition:transform 420ms var(--rv-ease) 150ms,opacity 410ms ease-out 150ms}
+
+  /* Keep the day/night transition on the group and twinkle its children independently. */
+  html[data-rv=dark] .rv-stars > path {
+    animation:rv-starlight 6.7s ease-in-out infinite alternate}
+  html[data-rv=dark] .rv-stars > path + path {animation-duration:4.7s;animation-delay:-4s}
+  html[data-rv=dark] .rv-stars > use {
+    transform-box:fill-box;transform-origin:center;
+    animation:rv-twinkle 4.2s ease-in-out infinite}
+  html[data-rv=dark] .rv-stars > use:nth-of-type(even) {animation-duration:5.3s;animation-delay:-2.3s}
+  html[data-rv=dark] .rv-stars > use:nth-of-type(3n) {animation-duration:3.6s;animation-delay:-1.1s}
+  html[data-rv=dark] .rv-stars > use:nth-of-type(5) {animation-delay:-3.4s}
+  @keyframes rv-starlight {from {opacity:.55} to {opacity:1}}
+  @keyframes rv-twinkle {
+    0%,100% {opacity:.42;scale:.76}
+    45% {opacity:1;scale:1.12}
+    74% {opacity:.68;scale:.92}
+  }
+
+  /* One 900 ms flight, then the meteor stays hidden for the rest of the cycle. */
+  html[data-rv=dark] .rv-meteor {animation:rv-shoot 18s 3s infinite}
+  @keyframes rv-shoot {
+    0% {transform:translateX(0);opacity:0;animation-timing-function:ease-in}
+    1% {transform:translateX(-22px);opacity:1;animation-timing-function:cubic-bezier(.3,.26,.7,.74)}
+    3.4% {transform:translateX(-108px);opacity:1;animation-timing-function:ease-out}
+    5%,100% {transform:translateX(-166px);opacity:0}
+  }
 }
 .st-key-imports,.st-key-resultsbox{padding:24px 28px;background:var(--panel);border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
 .rv-label{font-size:20px;color:var(--ink);font-weight:650;letter-spacing:-.55px}
