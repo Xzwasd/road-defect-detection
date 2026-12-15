@@ -68,7 +68,7 @@ def pick_folder():
 
 
 def main():
-    st.set_page_config(page_title="RoadVision", layout="wide")
+    st.set_page_config(page_title="RoadVision", page_icon=ASSETS / "roadvision.svg", layout="wide")
     if "generation" not in state:
         state.generation = 0
         select(None)
