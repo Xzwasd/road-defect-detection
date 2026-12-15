@@ -84,41 +84,59 @@ def _chart_click(key, kind):
         state.analytics_focus = value
 
 
-def _interactive_chart(fig, kind):
-    key = f"analytics_{kind}_chart_{state.analytics_chart_version}"
-    st.plotly_chart(fig, key=key, on_select=lambda: _chart_click(key, kind),
-                    selection_mode="points", width="stretch")
+def _chart(fig, kind, *, interactive=False):
+    key = f"analytics_{kind}_chart"
+    options = {}
+    if interactive:
+        key += f"_{state.analytics_chart_version}"
+        options = dict(on_select=lambda: _chart_click(key, kind), selection_mode="points")
+    st.plotly_chart(fig, key=key, width="stretch", theme=None,
+                    config={"displayModeBar": False, "scrollZoom": False}, **options)
+
+
+def _render_metrics(metrics):
+    n = metrics["total_images"]
+    with st.container(horizontal=True, key="rv_metrics"):
+        st.metric("Обработано" if n == metrics["total_processed"] else "В выборке",
+                  n, icon=":material/photo_library:")
+        for label, count, icon in (
+            ("С обнаружениями", metrics["images_with_detections"], "report_problem"),
+            ("Без обнаружений", metrics["images_without_detections"], "check_circle"),
+        ):
+            st.metric(label, count, icon=f":material/{icon}:", delta=f"{count / n if n else 0:.1%}",
+                      delta_color="off", delta_arrow="off")
+        st.metric("Всего объектов", metrics["total_detections"], icon=":material/center_focus_strong:")
+
+
+def _heading(title, caption):
+    st.html(f'<div class="rv-chart-title"><h3>{title}</h3><span>{caption}</span></div>')
 
 
 def _render_charts(metrics):
-    left, right = st.columns(2)
-    with left:
-        st.markdown("### Обнаружения по типам")
-        _interactive_chart(plot_detections_by_class(metrics["class_statistics"]), "class")
-    with right:
-        st.markdown("### Снимки по наличию обнаружений")
-        if metrics["total_images"]:
-            st.plotly_chart(plot_detection_ratio({
+    if not metrics["total_images"]:
+        st.info("В этой выборке нет снимков.")
+        return
+    with st.container(horizontal=True, key="rv_charts"):
+        with st.container(key="rv_types"):
+            _heading("Обнаружения по типам", "Выберите полосу для фильтрации снимков")
+            if metrics["total_detections"]:
+                _chart(plot_detections_by_class(metrics["class_statistics"]), "class", interactive=True)
+            else:
+                st.html('<div class="rv-no-data">В этой выборке нет обнаруженных объектов.</div>')
+        with st.container(key="rv_ratio"):
+            _heading("Доля снимков с дефектами", "По всей текущей выборке")
+            _chart(plot_detection_ratio({
                 "with_detections": metrics["images_with_detections"],
                 "without_detections": metrics["images_without_detections"],
                 "total": metrics["total_images"],
-            }), key="analytics_ratio_chart")
-        else:
-            st.info("В этой выборке нет снимков.")
-    left, right = st.columns(2)
-    with left:
-        st.markdown("### Уверенность модели")
+            }), "ratio")
         if metrics["total_detections"]:
-            st.plotly_chart(plot_confidence_distribution(metrics["confidence_distribution"]),
-                            key="analytics_confidence_chart")
-        else:
-            st.info("В этой выборке нет обнаруженных объектов.")
-    with right:
-        st.markdown("### Снимки с наибольшим числом объектов")
-        if metrics["top_images"]:
-            _interactive_chart(plot_top_images(metrics["top_images"]), "top")
-        else:
-            st.info("В этой выборке нет обнаруженных объектов.")
+            with st.container(key="rv_confidence"):
+                _heading("Уверенность модели", "Количество объектов по интервалам уверенности")
+                _chart(plot_confidence_distribution(metrics["confidence_distribution"]), "confidence")
+            with st.container(key="rv_top"):
+                _heading("Снимки с наибольшим числом объектов", "Нажмите на полосу для детализации")
+                _chart(plot_top_images(metrics["top_images"]), "top", interactive=True)
 
 
 def _render_review(images):
@@ -232,8 +250,10 @@ def render_dashboard(results: list[ImageResult]) -> None:
     run = state.get("run")
     threshold = getattr(run, "confidence", 0.5)
     _start_run(results, threshold)
-    st.markdown("## Аналитика")
-    st.button("Сбросить", key="analytics_reset", on_click=_reset_filters)
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.markdown("## Аналитика")
+        st.button("Сбросить", key="analytics_reset", on_click=_reset_filters,
+                  icon=":material/restart_alt:")
     left, right = st.columns(2)
     image_filter = left.selectbox("Снимки", FILTER_OPTIONS, key="analytics_filter",
                                   on_change=_filter_changed)
@@ -249,14 +269,7 @@ def render_dashboard(results: list[ImageResult]) -> None:
     )
     n = metrics["total_images"]
     st.caption(f"В выборке: {n} из {len(results)} снимков · Порог уверенности модели: {threshold:.0%}")
-    columns = st.columns(4)
-    columns[0].metric("Обработано" if n == len(results) else "В выборке", n)
-    for col, label, count in (
-        (columns[1], "С обнаружениями", metrics["images_with_detections"]),
-        (columns[2], "Без обнаружений", metrics["images_without_detections"]),
-    ):
-        col.metric(label, f"{count} · {count / n if n else 0:.1%}")
-    columns[3].metric("Обнаружено объектов", metrics["total_detections"])
+    _render_metrics(metrics)
     _render_charts(metrics)
     _render_review(metrics["review_images"])
     _render_details(metrics["image_details"])

@@ -14,7 +14,7 @@ from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 from app.analytics import _ordered_details, report
-from app.analytics.charts import plot_top_images
+from app.analytics.charts import plot_confidence_distribution, plot_top_images
 from app.analytics.exports import create_zip
 from app.analytics.metrics import calculate_metrics
 from app.analytics.panel import summary_csv
@@ -70,12 +70,21 @@ render_dashboard(st.session_state.records)
         self.assertEqual(metrics["class_statistics"]["Ямы"]["images_count"], 1)
         self.assertEqual(metrics["review_images"][0]["image_number"], 3)
         fig = plot_top_images(metrics["top_images"])
-        self.assertEqual([a.y for a in fig.layout.annotations], ["№1 · двор.jpg", "№3 · двор.jpg"])
+        self.assertEqual([a.y for a in fig.layout.annotations], ["№1", "№3"])
         self.assertEqual(list(fig.data[0].y), [a.y for a in fig.layout.annotations])
         self.assertEqual([a.text for a in fig.layout.annotations], ["3", "1"])
         filtered = calculate_metrics(self.records, selected_class_ids=[1])
         self.assertEqual(filtered["image_details"][0]["№"], 3)
         self.assertEqual(self.records, original)
+
+    def test_confidence_line_preserves_bins(self):
+        distribution = calculate_metrics(self.records)["confidence_distribution"]
+        line = plot_confidence_distribution(distribution).data[0]
+        self.assertEqual(line.type, "scatter")
+        self.assertIn("lines", line.mode)
+        self.assertEqual(list(line.x), list(range(5, 100, 10)))
+        self.assertEqual(list(line.y), distribution["counts"])
+        self.assertEqual([row[0] for row in line.customdata], distribution["intervals"])
 
     def test_literal_search_and_numeric_sort(self):
         details = calculate_metrics(self.records)["image_details"]

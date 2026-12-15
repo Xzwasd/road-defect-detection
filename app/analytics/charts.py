@@ -6,7 +6,7 @@ from shared.classes import CLASSES
 
 
 # Chart fills are softer than the high-contrast outlines on annotated photographs.
-BLUE = "#95B7E5"
+BLUE = "#84ACE0"
 GRAY = "#C4C8D1"
 CLASS_FILLS = {
     0: "#B3ABDD",
@@ -17,255 +17,118 @@ CLASS_FILLS = {
 }
 
 
-def apply_layout(fig, height=300):
-    """Apply common chart layout."""
-
+def apply_layout(fig):
+    """Use one responsive canvas size for each dashboard panel."""
     fig.update_layout(
-        height=height,
-        margin=dict(l=20, r=30, t=15, b=35),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(
-            family="Segoe UI, sans-serif",
-            size=13,
-        ),
-        hoverlabel=dict(
-            font=dict(
-                family="Segoe UI, sans-serif",
-                size=13,
-            )
-        ),
+        template="none", height=238, margin=dict(l=8, r=14, t=6, b=8),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Segoe UI, sans-serif", size=13),
+        hoverlabel=dict(font=dict(family="Segoe UI, sans-serif", size=13)),
+        showlegend=False, dragmode=False,
     )
+    for axis in (fig.update_xaxes, fig.update_yaxes):
+        axis(automargin=True, fixedrange=True, zeroline=False, showgrid=False,
+             tickfont_size=12, showline=False)
+    return fig
 
-    fig.update_xaxes(
-        showgrid=True,
-        gridcolor="rgba(128,128,128,0.18)",
-        zeroline=False,
-    )
 
-    fig.update_yaxes(
-        showgrid=False,
-        zeroline=False,
-    )
-
+def _bars(fig, maximum):
+    apply_layout(fig)
+    fig.update_layout(clickmode="event+select", barcornerradius=7, bargap=.54)
+    fig.update_xaxes(range=[0, max(1, maximum * 1.24)], visible=False)
+    fig.update_yaxes(autorange="reversed", ticks="outside", ticklen=10,
+                     tickcolor="rgba(0,0,0,0)")
     return fig
 
 
 def plot_detections_by_class(statistics):
-    """Display detections by defect class."""
-
     fig = go.Figure()
-
     for class_id in (4, 2, 0, 1, 3):
-        class_name = CLASSES[class_id].label
-        values = statistics.get(class_name, {})
-        count = values.get("count", 0)
-
-        fig.add_trace(
-            go.Bar(
-                name=class_name,
-                x=[count],
-                y=[class_name],
-                orientation="h",
-                marker_color=CLASS_FILLS[class_id],
-                customdata=[[class_id, values["percentage"], values["images_count"]]],
-                text=[str(count)],
-                textposition="outside",
-                showlegend=False,
-                hovertemplate=(
-                    "<b>%{y}</b><br>"
-                    "Объектов: %{x} · %{customdata[1]:.1f}%<br>"
-                    "Снимков: %{customdata[2]}<br>"
-                    "<extra></extra>"
-                ),
-            )
+        name = CLASSES[class_id].label
+        values = statistics[name]
+        count = values["count"]
+        fig.add_bar(
+            name=name, x=[count], y=[name], orientation="h",
+            marker_color=CLASS_FILLS[class_id], cliponaxis=False,
+            customdata=[[class_id, values["percentage"], values["images_count"]]],
+            text=[f"  {count}"], textposition="outside", textfont_size=13,
+            hovertemplate=(
+                "<b>%{y}</b><br>Объектов: %{x} · %{customdata[1]:.1f}%"
+                "<br>Снимков: %{customdata[2]}<extra></extra>"
+            ),
         )
-
-    fig.update_layout(
-        showlegend=False,
-        xaxis_title="Количество объектов",
-        yaxis_title=None,
-        clickmode="event+select",
-        bargap=0.4,
-    )
-
-    maximum = max((row["count"] for row in statistics.values()), default=0)
-    fig.update_xaxes(range=[0, max(1, maximum * 1.17)], dtick=1 if maximum < 6 else None)
-    fig.update_yaxes(autorange="reversed")
-
-    return apply_layout(fig, 320)
+    return _bars(fig, max(row["count"] for row in statistics.values()))
 
 
 def plot_detection_ratio(statistics):
-    """Display the ratio of images with and without detections."""
-
-    fig = go.Figure(
-        data=[
-            go.Pie(
-                labels=[
-                    "С обнаружениями",
-                    "Без обнаружений",
-                ],
-                values=[
-                    statistics["with_detections"],
-                    statistics["without_detections"],
-                ],
-                hole=0.68,
-                marker=dict(
-                    colors=[BLUE, GRAY],
-                    line=dict(width=1, color="rgba(128,128,128,0.15)"),
-                ),
-                textinfo="value",
-                textfont=dict(color="#26334A"),
-                hovertemplate=(
-                    "<b>%{label}</b><br>"
-                    "Фотографий: %{value}<br>"
-                    "Доля: %{percent}"
-                    "<extra></extra>"
-                ),
-            )
-        ]
-    )
-
+    positive = statistics["with_detections"]
+    total = statistics["total"]
+    share = positive / total if total else 0
+    fig = go.Figure(go.Pie(
+        labels=["С обнаружениями", "Без обнаружений"],
+        values=[positive, statistics["without_detections"]],
+        hole=.76, sort=False, direction="clockwise",
+        marker_colors=[BLUE, GRAY], textinfo="none",
+        hovertemplate="<b>%{label}</b><br>Снимков: %{value} · %{percent}<extra></extra>",
+    ))
+    apply_layout(fig)
     fig.update_layout(
         showlegend=True,
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=-0.15,
-            xanchor="center",
-            x=0.5,
-        ),
+        legend=dict(orientation="h", xanchor="center", x=.5, yanchor="top", y=-.04,
+                    itemclick=False, itemdoubleclick=False, font_size=12),
         annotations=[
-            dict(
-                text=str(statistics["total"]),
-                x=0.5,
-                y=0.5,
-                font_size=27,
-                showarrow=False,
-            )
+            dict(text=f"<b>{share:.1%}</b>", x=.5, y=.55, font_size=26, showarrow=False),
+            dict(text="с дефектами", x=.5, y=.40, font_size=12, showarrow=False),
         ],
     )
-
-    return apply_layout(fig, 290)
+    return fig
 
 
 def plot_confidence_distribution(statistics):
-    """Display model confidence distribution."""
-
-    fig = go.Figure(
-        data=[
-            go.Bar(
-                x=statistics["intervals"],
-                y=statistics["counts"],
-                marker_color=BLUE,
-                marker_line_width=0,
-                customdata=statistics["percentages"],
-                hovertemplate=(
-                    "<b>Уверенность: %{x}%</b><br>"
-                    "Количество объектов: %{y}<br>"
-                    "Доля: %{customdata:.1f}%"
-                    "<extra></extra>"
-                ),
-            )
-        ]
-    )
-
-    fig.update_layout(
-        xaxis_title="Уверенность модели, %",
-        yaxis_title="Количество объектов",
-    )
-
-    return apply_layout(fig, 290)
-
-
-def _image_label(image):
-    return f"№{image['image_number']} · {image['image_name']}"
+    """Connect bin centres. Hover still reports the exact original interval."""
+    counts = statistics["counts"]
+    fig = go.Figure(go.Scatter(
+        x=list(range(5, 100, 10)), y=counts, mode="lines+markers", cliponaxis=False,
+        line=dict(color="#739FD9", width=3), marker=dict(size=7, color="#739FD9"),
+        fill="tozeroy", fillgradient=dict(
+            type="vertical", colorscale=[[0, "rgba(115,159,217,.02)"],
+                                         [1, "rgba(115,159,217,.36)"]],
+        ),
+        customdata=list(zip(statistics["intervals"], statistics["percentages"], strict=True)),
+        hovertemplate=(
+            "<b>Уверенность: %{customdata[0]}%</b><br>Объектов: %{y}"
+            "<br>Доля: %{customdata[1]:.1f}%<extra></extra>"
+        ),
+    ))
+    apply_layout(fig)
+    peak = max(counts, default=0)
+    fig.update_xaxes(range=[0, 103], tickmode="array", tickvals=list(range(0, 101, 20)),
+                     ticktext=[f"{x}%" for x in range(0, 101, 20)], ticklabelstandoff=7)
+    fig.update_yaxes(range=[0, max(1, peak * 1.15)], showgrid=True, griddash="dot",
+                     ticklabelstandoff=6,
+                     dtick=1 if peak < 6 else None, nticks=6)
+    return fig
 
 
 def plot_top_images(statistics):
-    """Display five images with the highest detection counts."""
-
+    """Use stable photo numbers for display and the internal path for selection."""
     fig = go.Figure()
-
-    if not statistics:
-        fig.add_annotation(
-            text="Нет снимков с обнаруженными объектами",
-            x=0.5,
-            y=0.5,
-            showarrow=False,
+    labels = [f"№{image['image_number']}" for image in statistics]
+    for class_id in (4, 2, 0, 1, 3):
+        name = CLASSES[class_id].label
+        fig.add_bar(
+            name=name, x=[image["class_counts"].get(name, 0) for image in statistics],
+            y=labels, orientation="h", marker_color=CLASS_FILLS[class_id],
+            customdata=[[image["output_path"], image["image_number"], image["total"]]
+                        for image in statistics],
+            hovertemplate=(
+                "<b>%{y}</b><br>" + name + ": %{x}"
+                "<br>Всего объектов: %{customdata[2]}<extra></extra>"
+            ),
         )
-
-    else:
-        for class_id in (4, 2, 0, 1, 3):
-            class_name = CLASSES[class_id].label
-
-            fig.add_trace(
-                go.Bar(
-                    name=class_name,
-                    x=[
-                        image["class_counts"].get(class_name, 0)
-                        for image in statistics
-                    ],
-                    y=[
-                        _image_label(image)
-                        for image in statistics
-                    ],
-                    orientation="h",
-                    marker_color=CLASS_FILLS[class_id],
-                    customdata=[
-                        [
-                            image["output_path"],
-                            image["image_number"],
-                            image["total"],
-                        ]
-                        for image in statistics
-                    ],
-                    hovertemplate=(
-                        "<b>%{y}</b><br>"
-                        f"{class_name}: %{{x}}"
-                        "<br>Всего объектов: %{customdata[2]}"
-                        "<br>Нажмите для выбора снимка"
-                        "<extra></extra>"
-                    ),
-                )
-            )
-
-        for image in statistics:
-            fig.add_annotation(
-                x=image["total"],
-                y=_image_label(image),
-                text=str(image["total"]),
-                showarrow=False,
-                xshift=15,
-                xanchor="left",
-            )
-
-        max_total = max(
-            image["total"]
-            for image in statistics
-        )
-
-        fig.update_xaxes(
-            range=[0, max_total * 1.2 + 1]
-        )
-
-    fig.update_layout(
-        barmode="stack",
-        legend=dict(itemclick=False, itemdoubleclick=False, traceorder="normal",
-                    orientation="h", y=-0.30),
-        showlegend=True,
-        xaxis_title="Количество объектов",
-        yaxis_title=None,
-        clickmode="event+select",
-        bargap=0.35,
-    )
-
-    labels = [_image_label(image) for image in statistics]
-    fig.update_yaxes(autorange="reversed", tickmode="array", tickvals=labels,
-                     ticktext=[s if len(s) <= 23 else s[:15] + "…" + s[-7:] for s in labels])
-
-    return apply_layout(
-        fig,
-        max(330, len(statistics) * 72),
-    )
+    for label, image in zip(labels, statistics, strict=True):
+        fig.add_annotation(x=image["total"], y=label, text=str(image["total"]),
+                           showarrow=False, xshift=8, xanchor="left")
+    fig.update_layout(barmode="stack")
+    fig.update_yaxes(tickmode="array", tickvals=labels, ticktext=labels)
+    return _bars(fig, max((image["total"] for image in statistics), default=0))

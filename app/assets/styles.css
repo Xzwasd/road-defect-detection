@@ -159,3 +159,67 @@ html[data-rv=dark] [data-testid=stDateInputCalendar] :is([data-selected],[data-h
 
 .st-key-imports button[kind=tertiary] {color:var(--accent)}
 html[data-rv=dark] [data-testid=stFileUploaderFile] {background:var(--panel);color:var(--ink)}
+
+/* Dashboard grids fit four summary tiles and two charts across on desktop. */
+.st-key-resultsbox {background:var(--ground);border:0;box-shadow:none;padding:18px 0}
+.st-key-rv_metrics,.st-key-rv_charts {
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px!important}
+.st-key-rv_charts {grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-key-rv_metrics > *,.st-key-rv_charts > * {width:100%!important;min-width:0!important}
+.st-key-rv_metrics [data-testid=stMetric],:is(.st-key-rv_types,.st-key-rv_ratio,.st-key-rv_confidence,.st-key-rv_top) {
+  padding:20px 22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 4px 14px #20355c06;gap:12px}
+.st-key-rv_metrics [data-testid=stMetric] {
+  justify-content:center;min-height:124px;font-variant-numeric:tabular-nums}
+.st-key-rv_metrics [data-testid=stMetric] > div:first-child {
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.st-key-rv_metrics [data-testid=stMetricLabel] > div {gap:9px}
+.st-key-rv_metrics [data-testid=stMetricLabel] {flex:0 0 100%;align-items:center}
+.st-key-rv_metrics [data-testid=stMetricLabel] p {font:600 14px var(--face)}
+.st-key-rv_metrics [data-testid=stMetricValue] {font:650 34px/1.1 var(--face);letter-spacing:-1px}
+.st-key-rv_metrics [data-testid=stMetricDelta] {
+  align-self:center;background:var(--soft);color:var(--accent);border-radius:16px;
+  padding:3px 9px;width:fit-content;font:600 13px var(--face)}
+.st-key-rv_metrics [data-testid=stMetricIcon] {
+  color:var(--accent);background:var(--hero);min-width:33px;height:33px;display:grid;place-items:center;border-radius:11px;font-size:19px}
+.st-key-rv_metrics > :nth-child(2) {--accent:#bc615b;--hero:#eaa19b35}
+.st-key-rv_metrics > :nth-child(3) {--accent:#22867d;--hero:#8ccfc538}
+.st-key-rv_metrics > :nth-child(4) {--accent:#7968ba;--hero:#b3abdd38}
+html[data-rv=dark] .st-key-rv_metrics > :nth-child(2) {--accent:#eaa19b}
+html[data-rv=dark] .st-key-rv_metrics > :nth-child(3) {--accent:#8ccfc5}
+html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
+.rv-chart-title h3 {padding:0!important;margin:0 0 4px;line-height:1.3!important;letter-spacing:-.4px}
+.rv-chart-title span,.rv-no-data {font:14px/1.4 var(--face);color:var(--muted)}
+.rv-no-data {display:grid;place-items:center;min-height:238px;text-align:center}
+.st-key-rv_charts .js-plotly-plot :is(.xtick,.ytick,.legend) text {fill:var(--muted)!important}
+.st-key-rv_charts .barlayer .point path {cursor:pointer}
+@media (max-width:1000px) {
+  .st-key-rv_metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-key-rv_charts {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:540px) {
+  .st-key-rv_metrics,.st-key-rv_charts {gap:10px!important}
+  .st-key-rv_metrics [data-testid=stMetric] {padding:12px;gap:8px;min-height:104px}
+  .st-key-rv_metrics [data-testid=stMetric] > div:first-child {gap:7px}
+  .st-key-rv_metrics [data-testid=stMetricLabel] p {font-size:13px}
+  .st-key-rv_metrics [data-testid=stMetricValue] {font-size:25px}
+  .st-key-rv_metrics [data-testid=stMetricLabel] > div > span {display:none}
+  .st-key-rv_metrics [data-testid=stMetricIcon] {display:none}
+  .st-key-rv_metrics [data-testid=stMetricDelta] {font-size:12px;padding:2px 5px}
+  :is(.st-key-rv_types,.st-key-rv_ratio,.st-key-rv_confidence,.st-key-rv_top) {padding:16px 12px}
+}
+
+.st-key-rv_metrics [data-testid=stMetricDelta] * {color:inherit!important}
+.st-key-rv_metrics [data-testid=stMetricLabel] [data-testid=stMetricIcon] {color:var(--accent)}
+@media(max-width:360px) {
+  .st-key-rv_metrics {grid-template-columns:minmax(0,1fr)}
+}
+
+.st-key-rv_metrics [data-testid=stMetricLabel] > div > span {min-width:33px}
+.st-key-rv_metrics > :first-child [data-testid=stMetric] {
+  background:linear-gradient(120deg,var(--hero),color-mix(in srgb,var(--hero) 40%,var(--panel)));
+  border-color:color-mix(in srgb,var(--accent) 15%,var(--line))}
+.st-key-rv_metrics > :first-child [data-testid=stMetricIcon] {background:var(--panel)}
+.st-key-resultsbox [data-testid=stHorizontalBlock]:has(> .st-key-analytics_reset) {
+  justify-content:space-between}
+.st-key-resultsbox h2 {padding:0!important;font-size:24px;letter-spacing:-.6px}
