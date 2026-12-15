@@ -6,6 +6,28 @@
   <svg aria-hidden="true" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMid slice">
     <defs>
       <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92C6FF"/><stop offset=".62" stop-color="#E9F5FF"/></linearGradient>
+      <radialGradient id="rv-sunlight">
+        <stop offset=".32" stop-color="#FFF8C6" stop-opacity=".82"/>
+        <stop offset=".51" stop-color="#FFF4BE" stop-opacity=".36"/>
+        <stop offset="1" stop-color="#FFF4BE" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rv-cloud-light" x2="0" y2="1">
+        <stop stop-color="#FFFFFF" stop-opacity=".94"/>
+        <stop offset="1" stop-color="#F6FAFF" stop-opacity=".56"/>
+      </linearGradient>
+      <path id="rv-cloud" fill="url(#rv-cloud-light)"
+            d="M0 25Q4 18 18 18Q22 8 36 11C44-5 72-3 77 13Q91 10 98 20Q112 20 117 25Q62 29 0 25Z"/>
+      <g id="rv-haze">
+        <use href="#rv-cloud" transform="translate(40 43) scale(.8 .55)"/>
+        <use href="#rv-cloud" transform="translate(194 56) scale(.63 .48)"/>
+        <use href="#rv-cloud" transform="translate(349 64) scale(.78 .56)"/>
+        <use href="#rv-cloud" transform="translate(493 47) scale(.55 .38)"/>
+      </g>
+      <g id="rv-cumulus">
+        <use href="#rv-cloud" transform="translate(100 32) scale(.85 .74)"/>
+        <use href="#rv-cloud" transform="translate(261 24)"/>
+        <use href="#rv-cloud" transform="translate(506 20) scale(.72 .68)"/>
+      </g>
       <linearGradient id="rv-twilight" x2="0" y2="1">
         <stop stop-color="#081636"/>
         <stop offset=".48" stop-color="#233F80"/>
@@ -30,7 +52,21 @@
     </defs>
     <path fill="url(#sky)" d="M0 0H620V250H0z"/>
     <path class="rv-night" fill="url(#rv-twilight)" d="M0 0H620V153H0Z"/>
-    <circle class="rv-sun" cx="458" cy="66" r="30" fill="#FFFCE7"/>
+    <!-- Each cloud bank repeats one viewBox width away for seamless drift. -->
+    <g class="rv-clouds">
+      <g class="rv-drift rv-distant" opacity=".66">
+        <use href="#rv-haze" x="-620"/><use href="#rv-haze"/>
+      </g>
+    </g>
+    <g class="rv-sun">
+      <circle class="rv-glow" cx="458" cy="66" r="85" fill="url(#rv-sunlight)"/>
+      <circle cx="458" cy="66" r="30" fill="#FFFCE7"/>
+    </g>
+    <g class="rv-clouds">
+      <g class="rv-drift">
+        <use href="#rv-cumulus" x="-620"/><use href="#rv-cumulus"/>
+      </g>
+    </g>
     <g class="rv-stars" fill="#F5FAFF">
       <path stroke="#CDE8FF" stroke-width="1.7" stroke-linecap="round"
             d="M96 35h0m31 12h0m17-28h0m39 16h0m-21 25h0m45-37h0m18 18h0m-9 24h0
