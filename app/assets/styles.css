@@ -65,22 +65,30 @@ html[data-rv=dark] .rv-hero svg{opacity:.63}
 .st-key-resultsbox .js-plotly-plot .gridlayer path {stroke:var(--line)!important}
 .st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext path {fill:var(--soft)!important;stroke:var(--line)!important}
 .st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext text {fill:var(--ink)!important}
-html[data-rv=dark] .st-key-resultsbox :is([data-baseweb="select"]>div,
-  [data-baseweb="input"],input,[data-testid="stNumberInput"] button) {
+html[data-rv=dark] .st-key-resultsbox :is([data-baseweb="input"],input,[data-testid="stNumberInput"] button) {
   color:var(--ink)!important;background:var(--soft)!important;border-color:var(--line)!important}
-html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] svg {fill:var(--ink)}
 html[data-rv=dark] .st-key-resultsbox input::placeholder {color:var(--muted)}
 .st-key-resultsbox :is([data-testid="stRadio"],[data-testid="stCheckbox"],
   [data-testid="stExpander"] summary) p {color:var(--ink)!important}
 .st-key-resultsbox [data-testid="stDownloadButton"] button {
   color:var(--accent);background:var(--soft);border-color:var(--line)}
-html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"],
-html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] > div > div,
-html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] [role="combobox"] {
-  background:var(--soft)!important;color:var(--ink)!important}
 .st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext tspan {fill:var(--ink)!important}
 .st-key-resultsbox :is([data-testid="stText"],[data-testid="stCaptionContainer"]) *,
 .st-key-resultsbox [data-testid="stNumberInput"] button svg {color:var(--ink)!important}
 .st-key-resultsbox [data-testid="stCaptionContainer"] * {color:var(--muted)!important}
-html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] > div:last-child {
-  background:var(--soft)!important}
+
+/* Streamlit's ComboBox popovers are mounted outside the widget container. */
+html[data-rv=dark] :is(.stSelectbox,.stMultiSelect,.stMultiselect) [role=group],
+html[data-rv=dark] :is(.stSelectbox,.stMultiSelect,.stMultiselect) [data-baseweb=select] > div {
+  background:var(--soft)!important;color:var(--ink)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;border-radius:10px}
+html[data-rv=dark] :is(.stSelectbox,.stMultiSelect,.stMultiselect) :is(input,button,svg) {
+  color:var(--ink)!important;background:transparent!important;box-shadow:none!important}
+html[data-rv=dark] :is(.stSelectbox,.stMultiSelect,.stMultiselect) [role=group]:focus-within {
+  border-color:var(--accent)!important}
+html[data-rv=dark] :is([data-trigger=ComboBox],[role=listbox],[data-testid$="VirtualDropdown"]) {
+  color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important}
+html[data-rv=dark] [role=listbox] [role=option] {
+  background:var(--panel)!important;color:var(--ink)!important}
+html[data-rv=dark] [role=listbox] :is([data-focused],[aria-selected=true],[role=option]:hover) {
+  background:var(--soft)!important;color:var(--accent)!important}
