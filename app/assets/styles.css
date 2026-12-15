@@ -95,8 +95,6 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
 [data-testid="stFileUploaderDropzone"] button[kind="secondary"]::after{content:"Выбрать файлы";font:600 14px var(--face)}
 [data-testid="stFileUploaderDropzone"] button[kind="secondary"],[data-testid="stBaseButton-secondary"]{border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;white-space:nowrap}
 [data-testid="stBaseButton-secondary"]:hover,[data-testid="stFileUploaderDropzone"] button[kind="secondary"]:hover{border-color:var(--accent);color:var(--accent)}
-.st-key-folder button{width:100%;min-height:110px;white-space:normal;flex-direction:column;gap:4px;background:var(--soft);border-radius:16px}
-.st-key-folder button::before{content:"";width:25px;height:21px;background:var(--accent);clip-path:polygon(0 0,38% 0,51% 16%,100% 16%,100% 100%,0 100%);border-radius:4px}
 [data-testid="stBaseButton-primary"]{background:#007aff;color:#fff;border:0;border-radius:13px;min-height:48px}
 [data-testid="stBaseButton-primary"]:hover{background:#0064d3}
 [data-testid="stBaseButton-primary"]:disabled{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
@@ -106,7 +104,7 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
 [data-testid="stSlider"] [data-testid="stThumbValue"]{color:var(--accent)}
 [data-testid="stSlider"] [data-testid^="stSliderTickBar"]{color:var(--muted)}
 [data-testid="stExpander"] details{color:var(--ink);border-color:var(--line);background:var(--panel)}
-@media(max-width:800px){[data-testid="stMainBlockContainer"]{padding:16px}.rv-copy{padding:26px;width:62%}.rv-hero svg{width:48%}.rv-copy p{font-size:14px}.st-key-imports,.st-key-resultsbox{padding:16px}.rv-local{display:none}.st-key-folder button{min-height:48px;flex-direction:row;gap:8px}}
+@media(max-width:800px){[data-testid="stMainBlockContainer"]{padding:16px}.rv-copy{padding:26px;width:62%}.rv-hero svg{width:48%}.rv-copy p{font-size:14px}.st-key-imports,.st-key-resultsbox{padding:16px}.rv-local{display:none}}
 @media(max-width:680px) {
   .rv-hero svg {position:relative;display:block;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 20%)}
   .rv-copy {width:100%;padding-bottom:8px}
@@ -319,10 +317,8 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
   .st-key-imports {animation-delay:80ms}
   .st-key-rv_charts > :nth-child(-n+2) {animation-delay:120ms}
   .st-key-rv_charts > :nth-child(n+3) {animation-delay:340ms}
-  .rv-settings svg,.st-key-folder button::before {
-    transition:rotate var(--rv-standard) var(--rv-ease),translate var(--rv-standard) var(--rv-ease)}
+  .rv-settings svg {transition:rotate var(--rv-standard) var(--rv-ease)}
   .rv-settings:is(:hover,:focus-visible) svg {rotate:32deg}
-  .st-key-folder button:is(:hover,:focus-visible)::before {translate:0 -3px}
   :is(.rv-settings,.rv-gallery button,[data-testid=stButton] button,
       [data-testid=stFormSubmitButton] button,[data-testid=stDownloadButton] button,
       [data-testid=stFileUploaderDropzone] button) {

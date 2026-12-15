@@ -12,7 +12,7 @@ from app.analytics import render_dashboard
 from app.gallery import show_gallery
 from app.settings import check_folder, show_header
 from app.pipeline import process
-from app.uploader import choose_folder, from_uploads
+from app.uploader import from_uploads
 from model.inference import configuration, get_detector
 from shared.contracts import ROOT
 
@@ -57,16 +57,6 @@ def clear_queue():
     select(None)
 
 
-def pick_folder():
-    try:
-        folder = choose_folder()
-        if folder:
-            state.generation += 1
-            select(folder)
-    except (ValueError, RuntimeError, OSError) as error:
-        state.notice = str(error)
-
-
 def main():
     st.set_page_config(page_title="RoadVision", page_icon=ASSETS / "roadvision.svg", layout="wide")
     if "generation" not in state:
@@ -84,11 +74,11 @@ def main():
         return
     with st.container(key="imports"):
         st.html('<div class="rv-label">Загрузка фотографий</div>')
-        left, right = st.columns([3.5, 1])
-        left.file_uploader("Фотографии, папка или ZIP", type=["jpg", "jpeg", "png", "zip"],
-                           key=f"file_{state.generation}", label_visibility="collapsed",
-                           on_change=upload, accept_multiple_files=True, max_upload_size=512)
-        right.button("Выбрать папку", key="folder", on_click=pick_folder, width="stretch")
+        st.file_uploader(
+            "Фотографии, папка или ZIP", type=["jpg", "jpeg", "png", "zip"],
+            key=f"file_{state.generation}", label_visibility="collapsed", width="stretch",
+            on_change=upload, accept_multiple_files=True, max_upload_size=512,
+        )
         if state.notice:
             st.warning(state.notice)
         if state.source or state.get(f"file_{state.generation}"):

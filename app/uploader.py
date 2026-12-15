@@ -81,7 +81,7 @@ def from_uploads(files: Iterable[tuple[str, bytes]]) -> Collection:
             continue
         total += len(data)
         if len(items) >= 10_000 or total > MAX_ARCHIVE:
-            raise ValueError("Для более чем 10 000 фото или 4 ГБ используйте «Выбрать папку».")
+            raise ValueError("За один раз можно загрузить до 10 000 фото и 4 ГБ. Разделите снимки на несколько групп.")
         items.extend(source.items)
     if archive:
         return archive
