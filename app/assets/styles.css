@@ -273,8 +273,15 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
     transition:background-color 90ms ease-out,border-color 90ms ease-out}
   [data-testid=stFileUploaderDropzone]:hover {
     background-color:color-mix(in srgb,var(--accent) 5%,var(--soft))}
-  .st-key-rv_charts .barlayer .point path {transition:filter 90ms ease-out}
-  .st-key-rv_charts .barlayer .point path:hover {filter:brightness(1.05)}
+  .st-key-rv_charts :is(.barlayer .point path,.slice .surface,.scatterlayer .point) {
+    transform-box:fill-box;transform-origin:center;
+    transition:scale 180ms var(--rv-ease),filter 90ms ease-out}
+  .st-key-rv_charts .barlayer .rv-hot {scale:1 1.22}
+  .st-key-rv_charts .slice .rv-hot {scale:1.07}
+  /* Plotly translates markers with an SVG transform. Grow their stroke in place. */
+  .st-key-rv_charts .scatterlayer .point {transition:stroke-width 140ms var(--rv-ease)}
+  .st-key-rv_charts .scatterlayer .rv-hot {stroke:#739fd9!important;stroke-width:6px!important}
+  .st-key-rv_charts .rv-hot {transition-duration:95ms}
 }
 
 .st-key-rv_csv button p {font:700 15px var(--face)}
@@ -286,3 +293,4 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
 .st-key-rv_choices {scrollbar-color:var(--muted) var(--panel);gap:4px}
 .st-key-rv_choices [data-testid=stCheckbox] p {color:var(--ink);overflow-wrap:anywhere}
 .st-key-rv_choices [data-testid=stCheckbox]:hover {background:var(--soft);border-radius:8px}
+.st-key-rv_charts .rv-hot {filter:brightness(1.07) drop-shadow(0 2px 3px #26497030)}
