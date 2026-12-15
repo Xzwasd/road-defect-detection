@@ -20,10 +20,15 @@ async function test(page) {
       file:i+'.jpg',name:"Тест "+i+".jpg",size:[800,400],
       boxes:i%2 ? [] : [{class_id:4,confidence:.912,bbox:[100,100,420,340]}]
     }));
+    photos[12].boxes.push({class_id:4,confidence:.994,bbox:[450,100,620,340]});
+    photos[24].boxes[0].confidence = .987;
     window.render({parentElement:document.body,data:{photos,palette,base:"https://gallery.test/"}});
   });
   const first = page.locator(".rv-preview .rv-card").first();
   await first.waitFor();
+  assert.deepEqual(await page.locator(".rv-preview .rv-file").allTextContents(),
+                   ["Тест 12.jpg","Тест 24.jpg","Тест 0.jpg"]);
+  assert.equal(await first.locator(".rv-score").textContent(),"99.4%");
   await first.locator("img").evaluate(img=>img.decode());
   const motion = () => page.locator(".rv-gallery").evaluate(el=>getComputedStyle(el).animationName);
   assert.equal(await motion(),"rv-enter");
@@ -36,7 +41,9 @@ async function test(page) {
   await first.locator(".rv-tooltip").waitFor({timeout:3000});
   assert.ok(await page.locator(".rv-preview .rv-card").count() < 6);
   await first.click();
+  assert.equal(await page.locator(".rv-name").textContent(),"Тест 12.jpg");
   await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(".rv-name").textContent(),"Тест 24.jpg");
   await page.locator('.rv-stage img[data-direction="next"]').waitFor();
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.keyboard.press("ArrowLeft");
@@ -47,6 +54,7 @@ async function test(page) {
   await page.locator(".rv-all").click();
   const cards = page.locator(".rv-catalog .rv-card");
   assert.equal(await cards.count(),24);
+  assert.equal(await cards.first().getAttribute("title"),"Тест 0.jpg");
   await page.locator(".rv-more").click();
   assert.equal(await cards.count(),48);
   await page.locator(".rv-catalog .rv-key").first().click();
