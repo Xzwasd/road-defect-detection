@@ -1,4 +1,3 @@
-
 """ZIP export utilities for RoadVision."""
 
 import csv
@@ -6,6 +5,7 @@ import copy
 import io
 import json
 import shutil
+import tempfile
 import zipfile
 
 from datetime import datetime
@@ -59,7 +59,7 @@ def build_export_records(
     return list(source)
 
 
-def _resolve_image_path(output_path, project_root):
+def resolve_image_path(output_path, project_root=PROJECT_ROOT):
     """Resolve and validate an image path."""
 
     root = Path(project_root).resolve()
@@ -72,7 +72,7 @@ def _resolve_image_path(output_path, project_root):
             f"Путь выходит за пределы проекта: {output_path}"
         ) from exc
 
-    if not relative_path.parts or relative_path.parts[0] != "outputs":
+    if len(relative_path.parts) != 3 or relative_path.parts[0] != "outputs":
         raise ValueError(
             f"Файл не относится к каталогу результатов: {output_path}"
         )
@@ -114,7 +114,7 @@ def _get_archive_names(records):
     return names
 
 
-def _safe_csv_value(value):
+def safe_csv_value(value):
     """Protect text fields from Excel formula interpretation."""
 
     if value is None:
@@ -153,7 +153,7 @@ def _make_csv(records, archive_names):
 
         if not detections:
             writer.writerow({
-                key: _safe_csv_value(value)
+                key: safe_csv_value(value)
                 for key, value in base_row.items()
             })
             continue
@@ -189,11 +189,11 @@ def _make_csv(records, archive_names):
             }
 
             writer.writerow({
-                key: _safe_csv_value(value)
+                key: safe_csv_value(value)
                 for key, value in row.items()
             })
 
-    return "\ufeff" + output.getvalue()
+    return output.getvalue()
 
 
 def _make_json(records, archive_names):
@@ -213,30 +213,13 @@ def _make_json(records, archive_names):
     )
 
 
-def _create_archive_path():
-    """Create a unique archive filename in the temporary directory."""
-
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-
-    base_name = f"RoadVision_{timestamp}"
-    temp_dir = Path(__import__("tempfile").gettempdir())
-
-    candidate = temp_dir / f"{base_name}.zip"
-    counter = 1
-
-    while candidate.exists():
-        candidate = temp_dir / f"{base_name}_{counter}.zip"
-        counter += 1
-
-    return candidate
-
-
 def create_zip(
     records,
     project_root=PROJECT_ROOT,
     include_pdf=False,
     pdf_bytes=None,
     progress_callback=None,
+    destination=None,
 ):
     """Create a ZIP64 archive using the supplied ordered records."""
 
@@ -253,19 +236,25 @@ def create_zip(
     archive_names = _get_archive_names(records)
 
     image_paths = [
-        _resolve_image_path(
+        resolve_image_path(
             result["output_path"],
             project_root,
         )
         for result in records
     ]
 
-    archive_path = _create_archive_path()
+    if len({path.parent for path in image_paths}) != 1:
+        raise ValueError("Для экспорта выберите фотографии одного запуска.")
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    with tempfile.NamedTemporaryFile(
+        prefix=f"RoadVision_{timestamp}_", suffix=".zip", dir=destination, delete=False,
+    ) as temp:
+        archive_path = Path(temp.name)
 
     try:
         with zipfile.ZipFile(
             archive_path,
-            mode="x",
+            mode="w",
             compression=zipfile.ZIP_DEFLATED,
             compresslevel=6,
             allowZip64=True,
@@ -285,10 +274,10 @@ def create_zip(
                 info.compress_type = zipfile.ZIP_STORED
 
                 with image_path.open("rb") as source:
-                    with archive.open(info, "w") as destination:
+                    with archive.open(info, "w") as target:
                         shutil.copyfileobj(
                             source,
-                            destination,
+                            target,
                             length=1024 * 1024,
                         )
 

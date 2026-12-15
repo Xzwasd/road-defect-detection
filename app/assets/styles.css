@@ -51,3 +51,36 @@ html[data-rv=dark] .rv-hero svg{opacity:.63}
 [data-testid="stFileUploaderDropzone"] button:not([kind=secondary]){color:var(--accent)}
 [data-testid="stFileUploaderDropzone"] [data-testid="stIconMaterial"]{color:var(--accent)}
 .rv-hint{overflow-wrap:anywhere}
+
+/* The header changes data-rv locally, without a Streamlit rerun. */
+.st-key-resultsbox :is([data-testid="stMetricLabel"],[data-testid="stMetricValue"],
+  [data-testid="stMetricLabel"] p,[data-testid="stWidgetLabel"] p,
+  [data-testid="stText"],[data-testid="stCaptionContainer"] p) {color:var(--ink)!important}
+.st-key-resultsbox [data-testid="stMetricValue"] {font:600 29px var(--face)}
+.st-key-resultsbox [data-testid="stCaptionContainer"] p {color:var(--muted)!important}
+.st-key-resultsbox :is(h2,h3) {font:650 21px var(--face);color:var(--ink)}
+.st-key-resultsbox h3 {font-size:18px}
+.st-key-resultsbox .js-plotly-plot :is(.xtick,.ytick,.g-xtitle,.g-ytitle,.legend,
+  .annotation,.barlayer) text {fill:var(--ink)!important}
+.st-key-resultsbox .js-plotly-plot .gridlayer path {stroke:var(--line)!important}
+.st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext path {fill:var(--soft)!important;stroke:var(--line)!important}
+.st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext text {fill:var(--ink)!important}
+html[data-rv=dark] .st-key-resultsbox :is([data-baseweb="select"]>div,
+  [data-baseweb="input"],input,[data-testid="stNumberInput"] button) {
+  color:var(--ink)!important;background:var(--soft)!important;border-color:var(--line)!important}
+html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] svg {fill:var(--ink)}
+html[data-rv=dark] .st-key-resultsbox input::placeholder {color:var(--muted)}
+.st-key-resultsbox :is([data-testid="stRadio"],[data-testid="stCheckbox"],
+  [data-testid="stExpander"] summary) p {color:var(--ink)!important}
+.st-key-resultsbox [data-testid="stDownloadButton"] button {
+  color:var(--accent);background:var(--soft);border-color:var(--line)}
+html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"],
+html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] > div > div,
+html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] [role="combobox"] {
+  background:var(--soft)!important;color:var(--ink)!important}
+.st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext tspan {fill:var(--ink)!important}
+.st-key-resultsbox :is([data-testid="stText"],[data-testid="stCaptionContainer"]) *,
+.st-key-resultsbox [data-testid="stNumberInput"] button svg {color:var(--ink)!important}
+.st-key-resultsbox [data-testid="stCaptionContainer"] * {color:var(--muted)!important}
+html[data-rv=dark] .st-key-resultsbox [data-baseweb="select"] > div:last-child {
+  background:var(--soft)!important}

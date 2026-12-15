@@ -1,9 +1,6 @@
 -r requirements-app.txt
 opencv-python
 albumentations
-pandas
 pycocotools
 scikit-learn
 matplotlib
-plotly
-reportlab

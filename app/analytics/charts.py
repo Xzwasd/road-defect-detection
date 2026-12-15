@@ -48,8 +48,8 @@ def plot_detections_by_class(statistics):
 
     fig = go.Figure()
 
-    for class_id, class_info in CLASSES.items():
-        class_name = class_info.label
+    for class_id in (4, 2, 0, 1, 3):
+        class_name = CLASSES[class_id].label
         values = statistics.get(class_name, {})
         count = values.get("count", 0)
 
@@ -59,14 +59,15 @@ def plot_detections_by_class(statistics):
                 x=[count],
                 y=[class_name],
                 orientation="h",
-                marker_color=class_info.color,
-                customdata=[[class_id]],
+                marker_color=CLASSES[class_id].color,
+                customdata=[[class_id, values["percentage"], values["images_count"]]],
                 text=[str(count)],
                 textposition="outside",
                 showlegend=False,
                 hovertemplate=(
                     "<b>%{y}</b><br>"
-                    "Объектов: %{x}<br>"
+                    "Объектов: %{x} · %{customdata[1]:.1f}%<br>"
+                    "Снимков: %{customdata[2]}<br>"
                     "<extra></extra>"
                 ),
             )
@@ -167,6 +168,10 @@ def plot_confidence_distribution(statistics):
     return apply_layout(fig, 290)
 
 
+def _image_label(image):
+    return f"№{image['image_number']} · {image['image_name']}"
+
+
 def plot_top_images(statistics):
     """Display five images with the highest detection counts."""
 
@@ -181,8 +186,8 @@ def plot_top_images(statistics):
         )
 
     else:
-        for class_id, class_info in CLASSES.items():
-            class_name = class_info.label
+        for class_id in (4, 2, 0, 1, 3):
+            class_name = CLASSES[class_id].label
 
             fig.add_trace(
                 go.Bar(
@@ -192,22 +197,23 @@ def plot_top_images(statistics):
                         for image in statistics
                     ],
                     y=[
-                        image["image_name"]
+                        _image_label(image)
                         for image in statistics
                     ],
                     orientation="h",
-                    marker_color=class_info.color,
+                    marker_color=CLASSES[class_id].color,
                     customdata=[
                         [
                             image["output_path"],
                             image["image_number"],
-                            class_id,
+                            image["total"],
                         ]
                         for image in statistics
                     ],
                     hovertemplate=(
                         "<b>%{y}</b><br>"
                         f"{class_name}: %{{x}}"
+                        "<br>Всего объектов: %{customdata[2]}"
                         "<br>Нажмите для выбора снимка"
                         "<extra></extra>"
                     ),
@@ -217,7 +223,7 @@ def plot_top_images(statistics):
         for image in statistics:
             fig.add_annotation(
                 x=image["total"],
-                y=image["image_name"],
+                y=_image_label(image),
                 text=str(image["total"]),
                 showarrow=False,
                 xshift=15,
@@ -235,6 +241,7 @@ def plot_top_images(statistics):
 
     fig.update_layout(
         barmode="stack",
+        legend=dict(itemclick=False, itemdoubleclick=False),
         showlegend=True,
         legend_title="Тип дефекта",
         xaxis_title="Количество объектов",

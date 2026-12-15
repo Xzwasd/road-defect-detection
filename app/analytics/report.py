@@ -1,9 +1,9 @@
-
 """PDF report generation for RoadVision."""
 
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -20,10 +20,12 @@ from reportlab.platypus import (
     TableStyle,
     Image,
     PageBreak,
-    KeepTogether,
 )
 
 from shared.classes import CLASSES
+from shared.contracts import ROOT
+from .exports import resolve_image_path
+from .metrics import calculate_metrics
 
 
 PAGE_WIDTH, PAGE_HEIGHT = A4
@@ -57,24 +59,6 @@ def _register_fonts():
     pdfmetrics.registerFont(
         TTFont("DejaVu", str(font_path))
     )
-
-
-def _safe_number(value, default=0.0):
-    """Convert a value to float safely."""
-
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return default
-
-
-def _get_class_name(class_id):
-    """Get Russian class label."""
-
-    try:
-        return CLASSES[int(class_id)].label
-    except (KeyError, IndexError, TypeError, ValueError):
-        return f"Класс {class_id}"
 
 
 def _get_styles():
@@ -195,36 +179,12 @@ def _make_table(data, widths=None, header=True):
     return table
 
 
-def _filter_detections(detections, confidence_threshold):
-    """Filter detections by confidence threshold."""
-
-    return [
-        detection
-        for detection in (detections or [])
-        if _safe_number(detection.get("confidence")) >= confidence_threshold
-    ]
-
-
 def _make_image(path, max_width=165 * mm, max_height=90 * mm):
-    """Create an image preserving its aspect ratio."""
-
-    path = Path(path)
-
-    if not path.is_file():
-        return None
-
-    try:
-        image = Image(str(path))
-        scale = min(
-            max_width / image.imageWidth,
-            max_height / image.imageHeight,
-            1,
-        )
-        image.drawWidth = image.imageWidth * scale
-        image.drawHeight = image.imageHeight * scale
-        return image
-    except Exception:
-        return None
+    image = Image(str(path))
+    scale = min(max_width / image.imageWidth, max_height / image.imageHeight, 1)
+    image.drawWidth = image.imageWidth * scale
+    image.drawHeight = image.imageHeight * scale
+    return image
 
 
 def create_pdf(
@@ -233,9 +193,20 @@ def create_pdf(
     model_name="RoadVision",
     total_run_images=None,
     metadata=None,
+    project_root=ROOT,
 ):
     """Generate a PDF report and return its bytes."""
 
+    if not records or any(
+        not {"detections", "image_name", "output_path"}.issubset(record)
+        for record in records
+    ):
+        raise ValueError("Для отчёта нужны полные результаты обработки снимков.")
+    paths = [resolve_image_path(record["output_path"], project_root) for record in records]
+    if len({path.parent for path in paths}) != 1:
+        raise ValueError("Для отчёта выберите фотографии одного запуска.")
+    # Inference has already applied the threshold. Count exactly the boxes on the JPEG.
+    metrics = calculate_metrics(records, confidence_threshold)
     _register_fonts()
 
     metadata = metadata or {}
@@ -260,7 +231,7 @@ def create_pdf(
         "Отчёт об обнаружении дефектов дорожного покрытия",
     )
 
-    story.append(Paragraph(title, styles["RVTitle"]))
+    story.append(Paragraph(escape(title), styles["RVTitle"]))
     story.append(Paragraph("RoadVision", styles["RVHeading"]))
     story.append(Spacer(1, 5))
 
@@ -284,31 +255,10 @@ def create_pdf(
         )
     )
 
-    total_images = len(records)
-    total_detections = 0
-    images_with_detections = 0
-    class_counts = {}
-
-    filtered_records = []
-
-    for record in records:
-        detections = _filter_detections(
-            record.get("detections"),
-            confidence_threshold,
-        )
-
-        filtered_records.append((record, detections))
-
-        if detections:
-            images_with_detections += 1
-
-        total_detections += len(detections)
-
-        for detection in detections:
-            class_id = detection.get("class_id", -1)
-            class_counts[class_id] = (
-                class_counts.get(class_id, 0) + 1
-            )
+    total_images = metrics["total_images"]
+    total_detections = metrics["total_detections"]
+    images_with_detections = metrics["images_with_detections"]
+    class_counts = metrics["class_counts"]
 
     story.append(Paragraph("Общая статистика", styles["RVHeading"]))
 
@@ -359,8 +309,10 @@ def create_pdf(
         key=lambda item: item[1],
         reverse=True,
     ):
+        if not count:
+            continue
         class_data.append([
-            _get_class_name(class_id),
+            CLASSES[class_id].label,
             str(count),
         ])
 
@@ -377,42 +329,19 @@ def create_pdf(
     if metadata.get("comment"):
         story.append(Paragraph("Комментарий", styles["RVHeading"]))
         story.append(
-            Paragraph(str(metadata["comment"]), styles["RVBody"])
+            Paragraph(escape(str(metadata["comment"])), styles["RVBody"])
         )
 
-    for index, (record, detections) in enumerate(
-        filtered_records,
-        start=1,
-    ):
+    for index, (record, path) in enumerate(zip(records, paths, strict=True), start=1):
         story.append(PageBreak())
-
-        image_name = str(
-            record.get("image_name") or f"Фотография {index}"
-        )
-
+        detections = record["detections"]
+        image_name = escape(record["image_name"])
         section = [
-            Paragraph(
-                f"Фотография {index}: {image_name}",
-                styles["RVHeading"],
-            )
+            Paragraph(f"Фотография {index} · {image_name}", styles["RVHeading"]),
+            Spacer(1, 5),
+            _make_image(path),
+            Spacer(1, 8),
         ]
-
-        image = _make_image(record.get("output_path", ""))
-
-        if image is not None:
-            section.extend([
-                Spacer(1, 5),
-                image,
-                Spacer(1, 8),
-            ])
-        else:
-            section.append(
-                Paragraph(
-                    "Обработанное изображение недоступно.",
-                    styles["RVSmall"],
-                )
-            )
-
         section.append(
             Paragraph("Обнаруженные объекты", styles["RVHeading"])
         )
@@ -429,31 +358,27 @@ def create_pdf(
                 "№",
                 "Класс дефекта",
                 "Уверенность",
+                "Рамка (x1, y1, x2, y2), px",
             ]]
 
             for detection_index, detection in enumerate(
                 detections,
                 start=1,
             ):
-                class_id = detection.get("class_id", -1)
-                confidence = _safe_number(
-                    detection.get("confidence")
-                )
-
                 detection_data.append([
                     str(detection_index),
-                    _get_class_name(class_id),
-                    f"{confidence:.1%}",
+                    CLASSES[detection["class_id"]].label,
+                    f"{detection['confidence']:.1%}",
+                    ", ".join(f"{coord:.1f}" for coord in detection["bbox"]),
                 ])
 
             section.append(
                 _make_table(
                     detection_data,
-                    widths=[15 * mm, 100 * mm, 55 * mm],
+                    widths=[12 * mm, 52 * mm, 30 * mm, 76 * mm],
                 )
             )
 
-        # Keep sections together only when they fit naturally.
         story.extend(section)
 
     story.append(Spacer(1, 12))

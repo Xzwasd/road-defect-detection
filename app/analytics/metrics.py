@@ -1,4 +1,3 @@
-
 """Statistics calculation for the RoadVision dashboard."""
 
 from shared.classes import CLASSES
@@ -37,6 +36,7 @@ def calculate_metrics(
     total_processed = len(results)
 
     selected_results = []
+    numbers = {row['output_path']: i for i, row in enumerate(results, 1)}
 
     # Сначала отбираем снимки.
     for result in results:
@@ -92,10 +92,8 @@ def calculate_metrics(
     top_candidates = []
     review_images = []
 
-    for image_number, result in enumerate(
-        selected_results,
-        start=1,
-    ):
+    for result in selected_results:
+        image_number = numbers[result["output_path"]]
         detections = result["detections"]
 
         image_name = result["image_name"]
@@ -155,7 +153,7 @@ def calculate_metrics(
                     1,
                 )
                 if detections
-                else "—"
+                else None
             ),
             "output_path": output_path,
         })
@@ -187,6 +185,7 @@ def calculate_metrics(
 
         if low_confidence_detections:
             review_images.append({
+                "image_number": image_number,
                 "image_name": image_name,
                 "output_path": output_path,
                 "low_confidence_detections": (
