@@ -23,14 +23,42 @@ def configuration():
         raise ValueError(f"Проверьте model/weights/model_config.json. {error}") from error
 
 
+def weight_files():
+    """Only show local checkpoints. Do not load models while building the menu."""
+    return sorted((p.name for p in WEIGHTS.glob("*.pt") if p.is_file() and not p.is_symlink()),
+                  key=lambda name: (name != "best.pt", name.casefold()))
+
+
+def model_config(name):
+    if name not in weight_files():
+        raise FileNotFoundError(f"Нет файла {name} в model/weights. Проверьте настройки.")
+    cfg = configuration()
+    if name == "best.pt":
+        if cfg["weights_file"] != name or not cfg.get("weights_sha256"):
+            raise ValueError("Проверьте конфигурацию best.pt.")
+        return cfg
+    # Extra local weights may override the inference parameters via <stem>.json.
+    path = (WEIGHTS / name).with_suffix(".json")
+    extra = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if not isinstance(extra, dict) or extra.get("weights_file", name) != name:
+        raise ValueError(f"Проверьте описание модели {path.name}.")
+    if "classes" in extra:
+        validate_classes(extra["classes"])
+    return {**cfg, "weights_file": name, "model_name": Path(name).stem,
+            "weights_sha256": None, **extra}
+
+
 class Detector:
-    def __init__(self):
-        cfg = configuration()
-        path = WEIGHTS / "best.pt"
-        if cfg["weights_file"] != path.name or not path.is_file():
-            raise FileNotFoundError("Не найден файл model/weights/best.pt.")
-        if hashlib.sha256(path.read_bytes()).hexdigest() != cfg["weights_sha256"]:
-            raise ValueError("Контрольная сумма best.pt не совпадает с конфигурацией.")
+    def __init__(self, name="best.pt"):
+        cfg = model_config(name)
+        path = WEIGHTS / name
+        if cfg.get("weights_sha256"):
+            with path.open("rb") as source:
+                checksum = hashlib.file_digest(source, "sha256").hexdigest()
+            if checksum != cfg["weights_sha256"]:
+                raise ValueError(f"Контрольная сумма {name} не совпадает с конфигурацией.")
+        self.weights_file = name
+        self.model_name = f"{cfg['model_name']} ({name})"
 
         os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false",
                           YOLO_CONFIG_DIR=str(ROOT / ".roadvision"))
@@ -38,6 +66,8 @@ class Detector:
         from ultralytics import YOLO
 
         self.model = YOLO(str(path), task="detect")
+        if self.model.task != "detect":
+            raise ValueError("Нужна модель обнаружения объектов YOLO.")
         validate_classes(self.model.names)
         self.lock = Lock()
         self.params = dict(imgsz=cfg["imgsz"], iou=cfg["nms_iou"],
@@ -60,5 +90,17 @@ class Detector:
 
 
 @lru_cache(maxsize=1)
-def get_detector() -> Detector:
-    return Detector()
+def _load_detector(name, revision) -> Detector:
+    return Detector(name)
+
+
+def get_detector(name="best.pt") -> Detector:
+    if name not in weight_files():
+        raise FileNotFoundError(f"Нет файла {name} в model/weights. Проверьте настройки.")
+    path = WEIGHTS / name
+    files = [path, WEIGHTS / "model_config.json"]
+    if name != "best.pt":
+        files.append(path.with_suffix(".json"))
+    revision = tuple((p.stat().st_mtime_ns, p.stat().st_size) if p.is_file() else None
+                     for p in files)
+    return _load_detector(name, revision)

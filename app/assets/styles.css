@@ -4,14 +4,14 @@ html[data-rv=dark]{--ground:#141417;--panel:#1c1c1e;--ink:#f3f5fa;--muted:#b0bdc
 [data-testid="stHeader"],[data-testid="stToolbar"],#MainMenu,footer,[data-testid="stStatusWidget"]{display:none!important}
 [data-testid="stMainBlockContainer"]{max-width:1232px;padding:24px 36px 64px;margin:0 auto}
 [data-testid="stMainBlockContainer"] p,[data-testid="stMainBlockContainer"] button{font-family:var(--face)}
-.rv-top,.rv-brand,.rv-local,.rv-theme{display:flex;align-items:center}
+.rv-top,.rv-brand,.rv-local,.rv-settings{display:flex;align-items:center}
 .rv-top{gap:20px;margin:0 0 12px;color:var(--ink)}
 .rv-brand{gap:11px;font-size:23px;font-weight:700;letter-spacing:-.9px;margin-right:auto}
 .rv-local{gap:8px;font-size:13px;font-weight:500;color:var(--muted)}
 .rv-local i{background:#25b978;box-shadow:0 0 0 4px #25b97818;border-radius:50%;width:7px;height:7px}
-.rv-theme{width:39px;height:39px;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line);justify-content:center;cursor:pointer}
-.rv-theme svg{display:block;width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
-.rv-theme:hover{color:var(--accent)}
+.rv-settings{width:39px;height:39px;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line);justify-content:center;cursor:pointer}
+.rv-settings svg{display:block;width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+.rv-settings:hover{color:var(--accent)}
 .rv-hero{position:relative;background:var(--hero);isolation:isolate;border-radius:24px;overflow:hidden}
 .rv-copy{width:52%;padding:32px 0 35px 40px}
 .rv-copy h1{font:700 clamp(32px,3.8vw,48px)/1.07 var(--face);letter-spacing:-.045em;color:var(--ink);padding:0;margin:0 0 15px}
@@ -111,3 +111,23 @@ html[data-rv=dark] :is([data-testid=stTextInputRootElement],[data-testid=stNumbe
   border-color:var(--accent)!important}
 html[data-rv=dark] :is(.stTextInput,.stNumberInput) :is(input,button,button svg) {
   color:var(--ink)!important;background:transparent!important;box-shadow:none!important}
+
+.rv-settings:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.rv-settings svg {stroke-linejoin:round}
+[data-testid="stDialog"] [role=dialog] {
+  background:var(--panel)!important;color:var(--ink);border:1px solid var(--line)!important;
+  border-radius:22px;box-shadow:0 20px 70px #08163238;font-family:var(--face)}
+[data-testid="stDialog"] :is(h2,h3,label p,[data-testid=stWidgetLabel] p,button[aria-label=Close]) {
+  color:var(--ink)!important}
+[data-testid="stDialog"] [data-testid=stCaptionContainer] p {color:var(--muted)!important}
+[data-testid="stDialog"] [data-testid=stForm] {border:none;padding:0}
+[data-testid="stDialog"] [data-testid=stTextInputRootElement] input {
+  background:transparent!important;color:var(--ink)!important}
+[data-testid="stDialog"] input::placeholder {color:var(--muted)!important}
+@media (prefers-reduced-motion:no-preference) {
+  [data-testid="stDialog"] [role=dialog] {animation:rv-enter .30s cubic-bezier(.2,0,0,1)}
+  @keyframes rv-enter {from {opacity:0;translate:0 9px} to {opacity:1;translate:0 0}}
+}
+[data-testid="stDialog"] :has(> [role=dialog]) {background:transparent!important;box-shadow:none!important}
+[data-testid="stDialog"] [role=dialog] {outline:none!important}
+[data-testid="stDialog"] [data-testid=stCaptionContainer] * {color:var(--muted)!important}

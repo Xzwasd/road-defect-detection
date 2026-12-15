@@ -23,18 +23,25 @@ class Run:
     errors: list[str] = field(default_factory=list)
     sizes: list[tuple[int, int]] = field(default_factory=list)
 
+    model_name: str = "YOLO11 nano"
+    weights_file: str = "best.pt"
+    output_directory: Path | None = None
+
     @property
     def url(self):
         return "/app/static/runs/" + Path(self.previews.name).name + "/"
 
 
-def process(collection: Collection, detector, confidence: float, progress, root=ROOT) -> Run:
+def process(collection: Collection, detector, confidence: float, progress, root=ROOT, *, save_folder=None) -> Run:
     token = uuid4().hex
-    output = root / "outputs" / token
+    output = (Path(save_folder) if save_folder else root / "outputs") / token
     output.mkdir(parents=True)
     public = root / "app" / "static" / "runs"
     public.mkdir(parents=True, exist_ok=True)
     run = Run(confidence, TemporaryDirectory(dir=public, prefix=token, ignore_cleanup_errors=True))
+    run.model_name = getattr(detector, "model_name", run.model_name)
+    run.weights_file = getattr(detector, "weights_file", run.weights_file)
+    run.output_directory = output
     previews = Path(run.previews.name)
     with collection.open() as archive:
         for i, item in enumerate(collection.items, 1):
@@ -58,7 +65,7 @@ def process(collection: Collection, detector, confidence: float, progress, root=
                 render.thumbnail((640, 480), Image.Resampling.LANCZOS)
                 render.save(previews / ("thumb-" + name), quality=88)
                 run.results.append(ImageResult(image_name=item.name,
-                                               output_path=path.relative_to(root).as_posix(),
+                                               output_path=path.relative_to(save_folder or root).as_posix(),
                                                detections=boxes))
             except Exception:
                 logging.exception("Ошибка обработки фото %d", i)

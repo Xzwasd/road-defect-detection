@@ -75,13 +75,18 @@ def from_folder(folder: Path) -> Collection:
 
 
 def choose_folder() -> Collection | None:
+    path = pick_directory()
+    return from_folder(path) if path else None
+
+
+def pick_directory() -> Path | None:
     # Tk must run on its own main thread, independently of Streamlit's worker.
     dialog = Path(__file__).with_name("folder_dialog.py")
     process = subprocess.run([sys.executable, str(dialog)], capture_output=True)
     if process.returncode:
         raise RuntimeError("Не удалось открыть диалог Windows. Проверьте установку Tk.")
     path = process.stdout.decode("utf-8").strip()
-    return from_folder(Path(path)) if path else None
+    return Path(path) if path else None
 
 
 def from_zip(name: str, data: bytes) -> Collection:

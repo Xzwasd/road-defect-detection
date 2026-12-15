@@ -194,6 +194,7 @@ def create_pdf(
     total_run_images=None,
     metadata=None,
     project_root=ROOT,
+    run_directory=None,
 ):
     """Generate a PDF report and return its bytes."""
 
@@ -202,7 +203,7 @@ def create_pdf(
         for record in records
     ):
         raise ValueError("Для отчёта нужны полные результаты обработки снимков.")
-    paths = [resolve_image_path(record["output_path"], project_root) for record in records]
+    paths = [resolve_image_path(record["output_path"], project_root, run_directory) for record in records]
     if len({path.parent for path in paths}) != 1:
         raise ValueError("Для отчёта выберите фотографии одного запуска.")
     # Inference has already applied the threshold. Count exactly the boxes on the JPEG.
@@ -240,7 +241,7 @@ def create_pdf(
     details = [
         ["Параметр", "Значение"],
         ["Дата формирования", report_date],
-        ["Модель", str(model_name)],
+        ["Модель", Paragraph(escape(str(model_name)), styles["RVBody"])],
         ["Порог уверенности", f"{confidence_threshold:.0%}"],
         ["Город", str(metadata.get("city") or "Не указан")],
         ["Участок", str(metadata.get("location") or "Не указан")],

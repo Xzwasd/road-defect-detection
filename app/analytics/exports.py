@@ -59,8 +59,20 @@ def build_export_records(
     return list(source)
 
 
-def resolve_image_path(output_path, project_root=PROJECT_ROOT):
+def resolve_image_path(output_path, project_root=PROJECT_ROOT, run_directory=None):
     """Resolve and validate an image path."""
+
+    if run_directory is not None:
+        directory = Path(run_directory).resolve()
+        source = Path(output_path)
+        if source.parent not in (Path(directory.name), Path("outputs") / directory.name):
+            raise ValueError("Фотография не относится к текущему запуску.")
+        image = (directory / source.name).resolve()
+        if image.parent != directory or image.suffix.lower() not in {".jpg", ".jpeg"}:
+            raise ValueError("Ожидался обработанный JPEG текущего запуска.")
+        if not image.is_file():
+            raise FileNotFoundError(f"Не найден обработанный JPEG: {source.name}")
+        return image
 
     root = Path(project_root).resolve()
     image_path = (root / output_path).resolve()
@@ -220,6 +232,7 @@ def create_zip(
     pdf_bytes=None,
     progress_callback=None,
     destination=None,
+    run_directory=None,
 ):
     """Create a ZIP64 archive using the supplied ordered records."""
 
@@ -239,6 +252,7 @@ def create_zip(
         resolve_image_path(
             result["output_path"],
             project_root,
+            run_directory,
         )
         for result in records
     ]

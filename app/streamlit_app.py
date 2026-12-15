@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.analytics import render_dashboard
 from app.gallery import show_gallery
+from app.settings import check_folder, show_header
 from app.pipeline import process
 from app.uploader import choose_folder, from_upload
 from model.inference import configuration, get_detector
@@ -66,7 +67,8 @@ def main():
         state.generation = 0
         select(None)
     st.html(ASSETS / "styles.css")
-    header()(key="brand")
+    show_header(header())
+    preferences = state.preferences
     if not state.run:
         hero()(key="intro")
     try:
@@ -94,6 +96,9 @@ def main():
         if state.run and threshold != state.run.confidence:
             st.caption(f"Показаны результаты при пороге {state.run.confidence:.0%}. "
                        "Запустите обработку повторно, чтобы применить новое значение.")
+        if state.run and preferences["model"] != state.run.weights_file:
+            st.caption(f"Снимки обработаны моделью {state.run.model_name}. "
+                       "Для смены модели повторите обработку.")
         if launch:
             bar = st.progress(0, text="Загрузка локальной модели…")
 
@@ -101,7 +106,9 @@ def main():
                 bar.progress(i / total, text=f"Обработано {i} из {total}")
 
             try:
-                state.run = process(state.source, get_detector(), threshold, update)
+                folder = check_folder(preferences["folder"])
+                detector = get_detector(preferences["model"])
+                state.run = process(state.source, detector, threshold, update, save_folder=folder)
             except Exception as error:
                 st.error(f"Не удалось выполнить обработку. {error}")
             else:
