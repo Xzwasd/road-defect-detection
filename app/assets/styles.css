@@ -16,7 +16,7 @@ html[data-rv=dark]{--ground:#141417;--panel:#1c1c1e;--ink:#f3f5fa;--muted:#b0bdc
 .rv-copy{width:52%;padding:32px 0 35px 40px}
 .rv-copy h1{font:700 clamp(32px,3.8vw,48px)/1.07 var(--face);letter-spacing:-.045em;color:var(--ink);padding:0;margin:0 0 15px}
 .rv-copy p{font-size:16px;line-height:1.5;color:var(--muted);max-width:430px;margin:0}
-.rv-hero svg{position:absolute;height:100%;width:58%;right:0;top:0;z-index:-1}
+.rv-hero svg{position:absolute;height:100%;width:58%;right:0;top:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 34%)}
 html[data-rv=dark] .rv-hero svg{opacity:.63}
 .st-key-imports,.st-key-resultsbox{padding:24px 28px;background:var(--panel);border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
 .rv-label{font-size:20px;color:var(--ink);font-weight:650;letter-spacing:-.55px}

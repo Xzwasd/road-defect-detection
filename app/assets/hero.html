@@ -3,7 +3,7 @@
     <h1>Анализ дорожного<br>покрытия</h1>
     <p>Загрузите снимки дорог. Модель найдёт повреждения и выделит их цветными рамками.</p>
   </div>
-  <svg aria-hidden="true" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMid slice">
+  <svg aria-hidden="true" viewBox="0 0 620 250" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92C6FF"/><stop offset=".62" stop-color="#E9F5FF"/></linearGradient>
       <linearGradient id="fade"><stop stop-color="var(--hero)"/><stop offset=".48" stop-color="var(--hero)" stop-opacity="0"/></linearGradient>
@@ -12,7 +12,7 @@
       <g id="wood"><use href="#pine" y="12"/><use href="#pine" x="14" y="6"/><use href="#pine" x="31" y="16"/><use href="#pine" x="44"/><use href="#pine" x="61" y="8"/></g>
     </defs>
     <path fill="url(#sky)" d="M0 0H620V250H0z"/>
-    <circle cx="436" cy="71" r="39" fill="#FFFCE7"/>
+    <circle cx="458" cy="66" r="30" fill="#FFFCE7"/>
     <path fill="#C5E1FA" d="M0 105 120 62l100 42 73-36 106 54 93-34 75-53 53 24v145H0z"/>
     <path fill="#97BFE9" d="M0 148 169 91 304 123 350 110 430 130 552 85 620 97V200H0z"/>
     <path fill="#6BA5DF" d="M0 149 194 108 319 140 469 128 620 95V194H0z"/>
@@ -21,11 +21,20 @@
     <g fill="#276198"><use href="#wood" transform="translate(508 79) scale(1.35)"/><use href="#wood" transform="translate(563 33) scale(2.2)"/><use href="#wood" transform="translate(149 74) scale(1.7)"/></g>
     <path fill="#244D7A" d="M0 112 290 163 620 135V250H0z"/>
     <path fill="#6F9FC4" d="M0 187 384 147 620 159V250H0Z"/>
-    <path fill="#CADCEF" d="M355 144Q450 162 25 250H620Q337 178 429 144Z"/>
-    <path fill="url(#asphalt)" d="M362 144Q455 165 60 250H619Q333 176 422 144Z"/>
-    <path fill="#F5FAFF" d="M393 145q14 6 8 13h-4q6-7-4-13m3 17h5l-5 9h-8zm-15 17h9l-13 15h-16zm-30 30h21l-33 41h-43z"/>
-    <path fill="none" stroke="#FFF" stroke-width="2" d="M196 159v-17h19m90 0h19v17m0 48v17h-19m-90 0h-19v-17"/>
-    <path fill="none" stroke="#B2D7FF" stroke-width="2" d="M427 90V79h11m57 0h11v11m0 28v11h-11m-57 0h-11v-11"/>
+    <!-- Both verges, dashed centre line and markings share the road perspective. -->
+    <path fill="#BCDAED" d="M377 138Q319 163 6 250H704Q471 163 405 138Z"/>
+    <path fill="url(#asphalt)" d="M381 138Q329 163 27 250H682Q464 163 401 138Z"/>
+    <path fill="#FAFCFF" d="M390 139h2l3 6h-3zm2 10h4l1 7h-5zm-1 12h6l-2 10h-8zm-6 18h10l-6 16h-15zm-20 32h19l-16 39h-32z"/>
+    <!-- A pothole in the near lane and a transverse crack in the far lane. -->
+    <path fill="#96AFC8" d="M276 208l13-8 17-2 14-4 19 3 7 6-14 8-21-1-20 3z"/>
+    <path fill="#223955" d="M278 206l13-7 14-2 15-4 17 2 7 6-14 6-19 1-19 3z"/>
+    <path fill="#152D49" d="M278 206l13-7 14-2 15-4 17 2 7 6-21-3-13 3-16 1z"/>
+    <path fill="none" stroke="#1D3A59" stroke-width="2.2" stroke-linejoin="round"
+          d="M415 178l10-4 9 2 7-5 12 2m-19 3 5 4 9-1"/>
+    <g fill="none" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="268" y="188" width="87" height="31" rx="4" stroke="#FF9381"/>
+      <rect x="409" y="166" width="53" height="20" rx="3" stroke="#72E2D6"/>
+    </g>
     <path fill="url(#fade)" d="M0 0H620V250H0z"/>
   </svg>
 </div>
