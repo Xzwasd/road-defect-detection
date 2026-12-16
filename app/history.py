@@ -58,12 +58,31 @@ def session(root):
 
 def init(root):
     with session(root) as db:
-        version = db.execute('PRAGMA user_version').fetchone()[0]
-        if version > 1:
-            raise RuntimeError('База создана более новой версией приложения.')
+        if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            db.execute("PRAGMA journal_mode=WAL")
+        db.execute("BEGIN IMMEDIATE")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version > 2:
+            raise RuntimeError("База создана более новой версией приложения.")
         if version == 0:
-            db.execute('PRAGMA journal_mode=WAL')
-            db.executescript('BEGIN IMMEDIATE;\n' + SCHEMA + '\nPRAGMA user_version=1; COMMIT;')
+            for statement in SCHEMA.split(";"):
+                if statement.strip():
+                    db.execute(statement)
+        if version < 2:
+            db.execute("ALTER TABLE runs ADD COLUMN save_folder TEXT")
+            db.execute("ALTER TABLE runs ADD COLUMN weights_file TEXT")
+            db.execute("ALTER TABLE runs ADD COLUMN model_name TEXT")
+            db.execute("UPDATE runs SET weights_file='best.pt' WHERE imported_from IS NULL")
+            db.execute("PRAGMA user_version=2")
+
+
+def output_directory(root, row):
+    return (Path(row["save_folder"]) if row["save_folder"] else root / "outputs") / row["id"]
+
+
+def relative_output(row, filename):
+    prefix = Path() if row["save_folder"] else Path("outputs")
+    return (prefix / row["id"] / filename).as_posix()
 
 
 class RunLock:
@@ -91,7 +110,7 @@ class RunLock:
         self.handle.close()
 
 
-def start(root, label, total, confidence, cfg, survey_id=None):
+def start(root, label, total, confidence, cfg, survey_id=None, save_folder=None):
     run_id = uuid4().hex
     lock = RunLock(root, run_id)
     try:
@@ -99,10 +118,13 @@ def start(root, label, total, confidence, cfg, survey_id=None):
             if survey_id is None:
                 survey_id = uuid4().hex
                 db.execute('INSERT INTO surveys(id,title,created) VALUES(?,?,?)', (survey_id, label, now()))
-            db.execute("""INSERT INTO runs(id,survey_id,started,status,confidence,nms_iou,imgsz,weights_sha256,version,total)
-                          VALUES(?,?,?,'queued',?,?,?,?,?,?)""",
+            db.execute("""INSERT INTO runs(id,survey_id,started,status,confidence,nms_iou,imgsz,weights_sha256,version,total,
+                                          save_folder,weights_file,model_name)
+                          VALUES(?,?,?,'queued',?,?,?,?,?,?,?,?,?)""",
                        (run_id, survey_id, now(), confidence, cfg.get('nms_iou'), cfg.get('imgsz'),
-                        cfg.get('weights_sha256'), cfg.get('ultralytics_version'), total))
+                        cfg.get('weights_sha256'), cfg.get('ultralytics_version'), total,
+                        str(Path(save_folder).resolve()) if save_folder else None,
+                        cfg.get("weights_file", "best.pt"), cfg.get("model_name")))
     except BaseException:
         lock.close()
         raise
@@ -183,7 +205,11 @@ def remove(root, run_id):
         db.execute('DELETE FROM runs WHERE id=?',(run_id,))
         db.execute('DELETE FROM surveys WHERE id=? AND NOT EXISTS (SELECT 1 FROM runs WHERE survey_id=?)',
                    (row['survey_id'],row['survey_id']))
-    for folder in (Path(root)/'outputs'/run_id, Path(root)/'.roadvision'/'bases'/run_id):
+    # Never recursively delete a user-selected output directory.
+    folders = [Path(root)/'.roadvision'/'bases'/run_id]
+    if not row["save_folder"]:
+        folders.append(Path(root)/'outputs'/run_id)
+    for folder in folders:
         if folder.is_dir():
             shutil.rmtree(folder)
 

@@ -24,8 +24,13 @@ def show_gallery(run: Run):
         "base": run.url,
         "palette": {str(key): asdict(CLASSES[key]) for key in [4, 2, 0, 1, 3]},
         "photos": [
-            {"id": run.image_ids[i] if i < len(run.image_ids) else None, "name": result["image_name"], "file": result.get("preview_file", Path(result["output_path"]).name),
-             "boxes": result["detections"], "size": size}
+            {
+                "id": run.image_ids[i] if i < len(run.image_ids) else None,
+                "name": result["image_name"],
+                "file": run.preview_files[i] if run.preview_files else Path(result["output_path"]).name,
+                "boxes": result["detections"],
+                "size": size,
+            }
             for i, (result, size) in enumerate(zip(run.results, run.sizes, strict=True))
         ],
     }

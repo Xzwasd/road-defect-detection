@@ -18,12 +18,16 @@ def _inspector():
     )
 
 
+def show_activity(message):
+    _inspector()(data=message, key=f"activity_{message}")
+
+
 @contextmanager
 def working(message: str):
     slot = st.empty()
     try:
         with slot.container():
-            _inspector()(data=message, key=f"activity_{message}")
+            show_activity(message)
         yield
     finally:
         slot.empty()

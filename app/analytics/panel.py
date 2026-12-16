@@ -54,7 +54,7 @@ def _save_csv(folder, name, data):
 def _prepare_zip(records, pdf, directory, folder):
     # Keep large archives on the same disk as the results, outside static serving.
     output = (Path(check_folder(folder)) if folder else
-              resolve_image_path(records[0]["output_path"], run_directory=directory).parent)
+              directory or resolve_image_path(records[0]["output_path"]).parent)
     progress = st.progress(0, text="Сборка архива…")
     try:
         with TemporaryDirectory(dir=output) as temp:
@@ -102,6 +102,8 @@ def render_export(results, metrics, selected):
     run = state.get("run")
     model = getattr(run, "model_name", "YOLO11 nano")
     directory = getattr(run, "output_directory", None)
+    if getattr(run, "revision", "model") == "reviewed":
+        model += " · с учётом ручной проверки"
     folder = state.get("preferences", {}).get("folder", "")
     signature = (state.analytics_run, mode, include_pdf, folder, model,
                  tuple(r["output_path"] for r in records))

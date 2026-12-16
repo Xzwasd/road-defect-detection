@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from PIL import Image
 
-from app.history import connect
+from app.history import connect, output_directory, relative_output
 from app.visualize import annotate
 from shared.classes import CLASSES
 
@@ -33,8 +33,42 @@ def _box(row, original=False):
                 confidence=row["confidence"], bbox=[row[k] for k in ("x1", "y1", "x2", "y2")])
 
 
-def _path(image, number):
-    return Path("outputs") / image["run_id"] / "reviewed" / image["id"] / f"rev-{number}.jpg"
+def _path(image_id, number):
+    return Path("reviewed") / image_id / f"rev-{number}.jpg"
+
+
+def review_summary(root, run_id):
+    """One indexed lookup per image in one database request, including unreviewed photos."""
+    with closing(connect(root)) as db:
+        rows = db.execute("""
+            SELECT i.id, i.ordinal, i.name, v.number, v.complete
+            FROM images i LEFT JOIN revisions v ON v.id=(
+                SELECT id FROM revisions WHERE image_id=i.id ORDER BY number DESC LIMIT 1
+            )
+            WHERE i.run_id=? AND i.status='ok' ORDER BY i.ordinal
+        """, (run_id,))
+        return {r["id"]: r for r in rows}
+
+
+def reviewed_batch(root, run):
+    """Read the latest boxes and their image revisions from one consistent snapshot."""
+    results = {}
+    with closing(connect(root)) as db:
+        rows = db.execute("""
+            SELECT i.id AS photo, v.number, b.* FROM images i
+            JOIN revisions v ON v.id=(
+                SELECT id FROM revisions WHERE image_id=i.id ORDER BY number DESC LIMIT 1
+            )
+            LEFT JOIN review_boxes b ON b.revision_id=v.id
+            WHERE i.run_id=? ORDER BY i.ordinal, b.box_id
+        """, (run["id"],))
+        for row in rows:
+            image_id, number = row["photo"], row["number"]
+            if image_id not in results:
+                results[image_id] = (relative_output(run, _path(image_id, number)), [], number)
+            if row["decision"] in ACTIVE:
+                results[image_id][1].append(_box(row))
+    return results
 
 
 def reviewed_image(root, image_id):
@@ -42,10 +76,11 @@ def reviewed_image(root, image_id):
         rev = _latest(db, image_id)
         if rev is None:
             return None
-        image = db.execute("SELECT * FROM images WHERE id=?", (image_id,)).fetchone()
+        run = db.execute("SELECT r.* FROM runs r JOIN images i ON i.run_id=r.id WHERE i.id=?",
+                         (image_id,)).fetchone()
         boxes = [_box(b) for b in db.execute("SELECT * FROM review_boxes WHERE revision_id=? ORDER BY box_id",
                                             (rev["id"],)) if b["decision"] in ACTIVE]
-        return _path(image, rev["number"]).as_posix(), boxes
+        return relative_output(run, _path(image_id, rev["number"])), boxes
 
 
 def review_number(root, image_id):
@@ -117,7 +152,8 @@ def save_review(root, image_id, expected, boxes, complete=False, restore=False):
         if restore:
             boxes, complete = list(originals.values()), False
         normalized = _normalize(boxes, originals, image["width"], image["height"], complete)
-        final = root / _path(image, expected + 1)
+        run = db.execute("SELECT * FROM runs WHERE id=?", (image["run_id"],)).fetchone()
+        final = output_directory(root, run) / _path(image_id, expected + 1)
         final.parent.mkdir(parents=True, exist_ok=True)
         temp = final.with_name(uuid4().hex + ".tmp")
         installed = False

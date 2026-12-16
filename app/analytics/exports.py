@@ -65,10 +65,14 @@ def resolve_image_path(output_path, project_root=PROJECT_ROOT, run_directory=Non
     if run_directory is not None:
         directory = Path(run_directory).resolve()
         source = Path(output_path)
-        if source.parent not in (Path(directory.name), Path("outputs") / directory.name):
+        if source.parts[:1] == ("outputs",):
+            source = Path(*source.parts[1:])
+        if (source.parts[:1] != (directory.name,) or ".." in source.parts
+                or not (len(source.parts) == 2 or
+                        (len(source.parts) == 4 and source.parts[1] == "reviewed"))):
             raise ValueError("Фотография не относится к текущему запуску.")
-        image = (directory / source.name).resolve()
-        if image.parent != directory or image.suffix.lower() not in {".jpg", ".jpeg"}:
+        image = directory.joinpath(*source.parts[1:]).resolve()
+        if not image.is_relative_to(directory) or image.suffix.lower() not in {".jpg", ".jpeg"}:
             raise ValueError("Ожидался обработанный JPEG текущего запуска.")
         if not image.is_file():
             raise FileNotFoundError(f"Не найден обработанный JPEG: {source.name}")
@@ -114,6 +118,9 @@ def _get_archive_names(records):
         )
 
         filename = original_path.name
+
+        if "revision" in result and result["revision"]:
+            filename = f"{original_path.parent.name}-{filename}"
 
         if filename in used_names:
             raise ValueError(
@@ -219,7 +226,8 @@ def _make_json(records, archive_names):
         export_records.append(record)
 
     return json.dumps(
-        export_records,
+        {"schema_version": 2, "images": export_records}
+        if export_records and "revision" in export_records[0] else export_records,
         ensure_ascii=False,
         indent=4,
     )
@@ -257,7 +265,7 @@ def create_zip(
         for result in records
     ]
 
-    if len({path.parent for path in image_paths}) != 1:
+    if run_directory is None and len({path.parent for path in image_paths}) != 1:
         raise ValueError("Для экспорта выберите фотографии одного запуска.")
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     with tempfile.NamedTemporaryFile(

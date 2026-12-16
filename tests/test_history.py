@@ -4,7 +4,7 @@ from threading import Event
 from unittest import TestCase
 from PIL import Image
 from app import history
-from app.pipeline import cancel,launch,previews,work
+from app.pipeline import active_job,cancel,launch,previews,work
 from app.uploader import Collection,Entry
 from test_inputs import photo
 
@@ -33,6 +33,7 @@ class HistoryTests(TestCase):
         det=Detector()
         job=launch(source(),lambda:det,.25,{},self.root)
         self.assertTrue(det.started.wait(4))
+        self.assertIs(active_job(self.root, job[0]), job)
         history.recover(self.root)
         self.assertEqual(history.current(self.root,job[0])['status'],'running')
         cancel(self.root,job)

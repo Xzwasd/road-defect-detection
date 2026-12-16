@@ -207,7 +207,8 @@ def create_pdf(
     photos = [(i, record) for i, record in enumerate(records, 1) if record["detections"]]
     paths = [resolve_image_path(record["output_path"], project_root, run_directory)
              for _, record in photos]
-    if len({path.parent for path in paths}) > 1:
+    # Explicit run directories already validate membership, including nested revisions.
+    if run_directory is None and len({path.parent for path in paths}) > 1:
         raise ValueError("Для отчёта выберите фотографии одного запуска.")
     # Inference has already applied the threshold. Count exactly the boxes on the JPEG.
     metrics = calculate_metrics(records, confidence_threshold)
@@ -245,7 +246,7 @@ def create_pdf(
         ["Параметр", "Значение"],
         ["Дата формирования", report_date],
         ["Модель", Paragraph(escape(str(model_name)), styles["RVBody"])],
-        ["Порог уверенности", f"{confidence_threshold:.0%}"],
+        ["Порог уверенности", f"{confidence_threshold:.0%}" if confidence_threshold is not None else "Неизвестен"],
         ["Город", str(metadata.get("city") or "Не указан")],
         ["Участок", str(metadata.get("location") or "Не указан")],
         ["Исполнитель", str(metadata.get("author") or "Не указан")],
@@ -341,7 +342,7 @@ def create_pdf(
 
     if not photos:
         story.append(Paragraph(
-            "При выбранном пороге модель не обнаружила дефектов. "
+            "В выбранной версии результатов нет обнаружений. "
             "Фотографии в отчёт не включены.", styles["RVBody"],
         ))
 
@@ -373,7 +374,7 @@ def create_pdf(
             detection_data.append([
                 str(detection_index),
                 CLASSES[detection["class_id"]].label,
-                f"{detection['confidence']:.1%}",
+                f"{detection['confidence']:.1%}" if detection["confidence"] is not None else "—",
                 ", ".join(f"{coord:.1f}" for coord in detection["bbox"]),
             ])
 
@@ -389,8 +390,9 @@ def create_pdf(
     story.append(Spacer(1, 12))
     story.append(
         Paragraph(
-            "Результаты получены автоматически и требуют "
-            "визуальной проверки специалистом.",
+            ("В отчёте учтены сохранённые правки. Прочерк означает отсутствие оценки модели."
+             if any("revision" in r for r in records)
+             else "Результаты получены автоматически и требуют визуальной проверки специалистом."),
             styles["RVSmall"],
         )
     )

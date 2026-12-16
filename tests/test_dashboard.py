@@ -4,6 +4,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 from shared.contracts import ROOT
+from app import history
 from app.pipeline import process
 from app.uploader import Collection, Entry
 from test_inputs import photo
@@ -31,6 +32,10 @@ class DashboardTests(TestCase):
                 self.assertFalse(app.exception)
                 app.button(key='open_'+rid).click().run(timeout=15)
                 self.assertFalse(app.exception)
+                self.assertEqual([item.name for item in app.session_state["source"].items],
+                                 ["a.png", "b.png"])
+                self.assertEqual(app.session_state["survey_id"],
+                                 history.current(root, rid)["survey_id"])
                 dashboard.assert_called_once_with(run.results)
                 self.assertEqual(dashboard.call_args.args[0][1]['detections'],[])
 
