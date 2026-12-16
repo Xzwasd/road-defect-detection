@@ -5,16 +5,11 @@ import plotly.graph_objects as go
 from shared.classes import CLASSES
 
 
-# Chart fills are softer than the high-contrast outlines on annotated photographs.
-BLUE = "#84ACE0"
+# Keep the original lighter grey of the "other damage" bars.
+BLUE = "#4368F6"
 GRAY = "#C4C8D1"
-CLASS_FILLS = {
-    0: "#B3ABDD",
-    1: "#8CCFC5",
-    2: "#EEC28E",
-    3: "#ADB5C6",
-    4: "#EAA19B",
-}
+CLASS_FILLS = {key: defect.color for key, defect in CLASSES.items()}
+CLASS_FILLS[3] = "#ADB5C6"
 
 
 def apply_layout(fig):
@@ -89,10 +84,10 @@ def plot_confidence_distribution(statistics):
     counts = statistics["counts"]
     fig = go.Figure(go.Scatter(
         x=list(range(5, 100, 10)), y=counts, mode="lines+markers", cliponaxis=False,
-        line=dict(color="#739FD9", width=3), marker=dict(size=7, color="#739FD9"),
+        line=dict(color=BLUE, width=3), marker=dict(size=7, color=BLUE),
         fill="tozeroy", fillgradient=dict(
-            type="vertical", colorscale=[[0, "rgba(115,159,217,.02)"],
-                                         [1, "rgba(115,159,217,.36)"]],
+            type="vertical", colorscale=[[0, "rgba(67,104,246,.02)"],
+                                         [1, "rgba(67,104,246,.36)"]],
         ),
         customdata=list(zip(statistics["intervals"], statistics["percentages"], strict=True)),
         hovertemplate=(

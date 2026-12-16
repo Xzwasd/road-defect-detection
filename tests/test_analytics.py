@@ -14,7 +14,7 @@ from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 from app.analytics import _ordered_details, report
-from app.analytics.charts import plot_confidence_distribution, plot_top_images
+from app.analytics.charts import plot_confidence_distribution, plot_detections_by_class, plot_top_images
 from app.analytics.exports import create_zip
 from app.analytics.metrics import calculate_metrics
 from app.analytics.panel import summary_csv
@@ -61,6 +61,16 @@ render_dashboard(st.session_state.records)
     def click(self, app, label):
         next(b for b in app.button if b.label == label).click().run()
         self.assertFalse(app.exception)
+
+    def test_defect_palette_matches_frames_and_charts(self):
+        palette = ["#56AEF5", "#4368F6", "#8A6DF8", "#8E8E93", "#E27EC9"]
+        self.assertEqual([CLASSES[k].color for k in range(5)], palette)
+        palette[3] = "#ADB5C6"  # preserve the lighter grey in the charts
+        expected = {CLASSES[i].label: color for i, color in enumerate(palette)}
+        metrics = calculate_metrics(self.records)
+        for chart in (plot_detections_by_class(metrics["class_statistics"]),
+                      plot_top_images(metrics["top_images"])):
+            self.assertEqual({bar.name: bar.marker.color for bar in chart.data}, expected)
 
     def test_metrics_and_distinct_top_bars(self):
         original = deepcopy(self.records)

@@ -7,15 +7,15 @@ const read = name => fs.readFileSync("app/assets/"+name,"utf8");
 async function test(page) {
   await page.route("https://gallery.test/**", route => route.fulfill({
     contentType:"image/svg+xml",
-    body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect x="100" y="100" width="320" height="240" fill="none" stroke="#ff3b30" stroke-width="5"/></svg>'
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect x="100" y="100" width="320" height="240" fill="none" stroke="#E27EC9" stroke-width="5"/></svg>'
   }));
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.setContent('<style>'+read("styles.css")+read("gallery.css")+'</style>'+read("gallery.html"));
   await page.addScriptTag({type:"module", content:read("gallery.js").replace("export default function", "window.render = function")});
   await page.waitForFunction(()=>window.render);
   await page.evaluate(() => {
-    const palette = ["Продольные","Поперечные","Сеточные","Другие","Ямы"].map(
-      label=>({label,color:"#ff3b30"}));
+    const palette = ["Продольные","Поперечные","Сетчатые","Другие","Ямы"].map(
+      label=>({label,color:"#E27EC9"}));
     const photos = Array.from({length:64}, (_,i)=>({
       file:i+'.jpg',name:"Тест "+i+".jpg",size:[800,400],
       boxes:i%2 ? [] : [{class_id:4,confidence:.912,bbox:[100,100,420,340]}]
@@ -53,6 +53,10 @@ async function test(page) {
   await page.keyboard.press("Escape");
   await page.locator(".rv-all").click();
   const cards = page.locator(".rv-catalog .rv-card");
+  assert.equal(await page.locator("select").inputValue(),"yes");
+  assert.equal(await page.locator(".rv-count").textContent(),"32 из 64");
+  assert.equal(await cards.nth(1).getAttribute("title"),"Тест 2.jpg");
+  await page.locator("select").selectOption("all");
   assert.equal(await cards.count(),24);
   assert.equal(await cards.first().getAttribute("title"),"Тест 0.jpg");
   await page.locator(".rv-more").click();
@@ -62,6 +66,10 @@ async function test(page) {
   await page.locator("select").selectOption("no");
   assert.equal(await page.locator(".rv-count").textContent(),"32 из 64");
   await page.locator(".rv-reset").click();
+  assert.equal(await page.locator("select").inputValue(),"yes");
+  await page.locator("input").fill("тЕсТ 1.");
+  await page.locator(".rv-show-all").click();
+  assert.equal(await page.locator(".rv-count").textContent(),"64 из 64");
   await page.locator("input").fill("тЕсТ 0.");
   assert.equal(await cards.count(),1);
   await cards.first().click();
@@ -74,6 +82,17 @@ async function test(page) {
   await page.keyboard.press("Escape");
   await page.locator(".rv-back").click();
   await page.locator(".rv-all").click();
+  assert.equal(await cards.count(),1);
+  await page.evaluate(html => {
+    document.body.innerHTML = html;
+    const palette = Array.from({length:5}, (_,i)=>({label:String(i),color:"#888"}));
+    const photos = [{file:"clean.jpg",name:"Без дефектов",size:[800,400],boxes:[]}];
+    window.render({parentElement:document.body,data:{photos,palette,base:"https://gallery.test/"}});
+  },read("gallery.html"));
+  await page.locator(".rv-all").click();
+  assert.equal(await cards.count(),0);
+  assert.equal(await page.locator(".rv-count").textContent(),"0 из 1");
+  await page.locator(".rv-show-all").click();
   assert.equal(await cards.count(),1);
   console.log("Gallery checks passed");
 }

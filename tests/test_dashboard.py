@@ -29,11 +29,20 @@ class DashboardTests(TestCase):
                  patch('app.analytics.render_dashboard') as dashboard, patch('app.gallery.show_gallery'), \
                  patch('app.review.render_editor'), patch.object(Path,'read_text',self.read_assets):
                 history.metadata(root, history.current(root, rid)["survey_id"], "Улица", "", "Участок 42")
-                app.session_state["rv_history"] = True
+                app.session_state["rv_settings_tabs"] = "История"
                 app.session_state["history_query"] = "УЧАСТОК 42"
-                app.run(timeout=15)
-                self.assertFalse(app.exception)
-                app.button(key='open_'+rid).click().run(timeout=15)
+
+                def open_settings(component, show_history):
+                    from app.settings import read_settings, settings_dialog
+                    import streamlit as st
+                    st.session_state.preferences = read_settings(root / "prefs.json")
+                    if not st.session_state.get("open_id"):
+                        settings_dialog(show_history)
+
+                with patch("app.settings.show_header", open_settings):
+                    app.run(timeout=15)
+                    self.assertFalse(app.exception)
+                    app.button(key='open_'+rid).click().run(timeout=15)
                 self.assertFalse(app.exception)
                 self.assertEqual([item.name for item in app.session_state["source"].items],
                                  ["a.png", "b.png"])

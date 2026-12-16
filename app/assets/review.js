@@ -22,7 +22,16 @@ export default function ({parentElement,data,setTriggerValue}) {
   const nontrivial=(b)=>b.bbox[0]<b.bbox[2]&&b.bbox[1]<b.bbox[3];
   const button=(label,fn)=>{const a=document.createElement("button");a.textContent=label;a.onclick=fn;return a;};
   const command=(name)=>root.querySelector('[data-command="'+name+'"]');
+  const saveButton=command("save");
+  saveButton.disabled=false;
+  delete saveButton.dataset.saving;
+  saveButton.dataset.saved=String(data.saved);
+  saveButton.textContent=data.saved ? "✓ Сохранено" : "Сохранить";
   const notify=()=>{ const dirty=snapshot()!==initial;
+    if(dirty && saveButton.dataset.saved==="true"){
+      saveButton.dataset.saved="false";
+      saveButton.textContent="Сохранить";
+    }
     if(root.dataset.dirty!==String(dirty)){root.dataset.dirty=String(dirty);}
   };
   function restore(saved){[boxes,complete.checked]=JSON.parse(saved);draw();notify();}
@@ -125,6 +134,9 @@ export default function ({parentElement,data,setTriggerValue}) {
     if(complete.checked&&boxes.some(b=>b.decision==="pending")){
       notice.textContent="Сначала примите решение по всем предложениям.";return;
     }
+    saveButton.disabled=true;
+    saveButton.dataset.saving="true";
+    saveButton.textContent="Сохраняем…";
     submit(false);
   };
   const warn=(event)=>{if(snapshot()!==initial){event.preventDefault();event.returnValue="";}};

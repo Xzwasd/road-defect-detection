@@ -62,6 +62,15 @@ class TestReview(unittest.TestCase):
                 render_editor(self.root, self.image)
                 self.assertEqual(widget.call_args.kwargs["key"], key)
                 self.assertEqual(widget.call_args.kwargs["data"]["version"], version + 1)
+                self.assertTrue(widget.call_args.kwargs["data"]["saved"])
+                render_editor(self.root, self.image)
+                self.assertFalse(widget.call_args.kwargs["data"]["saved"])
+            # Submitting a stale version must not acknowledge a successful save.
+            with patch("streamlit.error") as error:
+                widget.call_args.kwargs["on_commit_change"]()
+                render_editor(self.root, self.image)
+                error.assert_called_once()
+                self.assertFalse(widget.call_args.kwargs["data"]["saved"])
             rerun.assert_not_called()
 
     def test_incomplete_cannot_finish(self):

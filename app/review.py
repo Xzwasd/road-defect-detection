@@ -226,15 +226,19 @@ def render_editor(root, image_id):
     def commit():
         command = st.session_state[key]["commit"]
         try:
-            save_review(root, image_id, command["version"], command["boxes"],
-                        command["complete"], command["restore"])
+            saved = save_review(root, image_id, command["version"], command["boxes"],
+                                command["complete"], command["restore"])
+            if not command["restore"]:
+                st.session_state[key + "-saved"] = saved
         except (ValueError, KeyError, TypeError, OSError) as exc:
             st.session_state[key + "-error"] = str(exc)
 
+    error = st.session_state.pop(key + "-error", None)
     component()(data=dict(photo="data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode(),
                          width=image["width"], height=image["height"], boxes=boxes,
                          complete=bool(rev and rev["complete"]), version=number,
+                         saved=st.session_state.pop(key + "-saved", None) == number, error=error,
                          classes=[dict(id=k,label=v.label,color=v.color) for k,v in CLASSES.items()]),
                 key=key, on_commit_change=commit)
-    if error := st.session_state.pop(key + "-error", None):
+    if error:
         st.error(error)

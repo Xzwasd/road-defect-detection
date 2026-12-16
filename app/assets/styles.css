@@ -439,3 +439,38 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
     to {opacity:1;translate:0 0;clip-path:inset(0)}
   }
 }
+
+/* Settings and locally saved analyses */
+[data-testid=stDialog] [role=dialog]:has(.st-key-rv_settings_tabs) {max-width:min(820px,96vw)}
+.st-key-rv_settings_tabs [role=tab] p {color:var(--muted)!important;font:600 16px var(--face)}
+.st-key-rv_settings_tabs [role=tab][aria-selected=true] p {color:var(--accent)!important}
+.st-key-rv_settings_tabs [data-baseweb=tab-highlight] {background-color:var(--accent)}
+.st-key-rv_settings_tabs [data-baseweb=tab-border] {background-color:var(--line)}
+.rv-history-help {color:var(--muted);font:15px/1.5 var(--face)}
+[class*="st-key-rv_run_"] {
+  padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);gap:14px}
+.rv-history {color:var(--ink);font:15px/1.45 var(--face);overflow-wrap:anywhere}
+.rv-history-title {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rv-history-title strong {font-size:18px;line-height:1.25}
+.rv-history-title span {color:var(--accent);background:var(--hero);padding:4px 10px;
+  font-size:13px;font-weight:600;border-radius:20px;flex-shrink:0}
+.rv-location {margin-top:4px}
+.rv-history-meta {margin-top:5px;color:var(--muted);font-size:14px}
+.rv-history-counts {display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;
+  background:var(--soft);border-radius:12px;padding:12px 0;color:var(--muted);font-size:14px}
+.rv-history-counts div {padding:0 16px}
+.rv-history-counts div+div {border-left:1px solid var(--line)}
+.rv-history-counts b {display:block;margin-top:3px;font-size:17px;font-weight:600;color:var(--ink)}
+[class*="st-key-rv_run_"] :is([data-testid=stBaseButton-secondary],[data-testid=stPopoverButton]) {
+  padding:6px 12px;min-height:38px;border-radius:10px;font-size:14px;border:1px solid var(--line)}
+[class*="st-key-rv_run_"] [class*="st-key-open_"] button {
+  background:var(--hero);color:var(--accent);border-color:transparent}
+[class*="st-key-rv_run_"] [class*="st-key-remove_"] button {color:var(--muted)!important}
+@media (max-width:560px) {
+  [class*="st-key-rv_run_"] {padding:12px}
+  .rv-history-title {flex-wrap:wrap}
+  .rv-history-counts {grid-template-columns:1fr;padding:6px 12px;gap:4px}
+  .rv-history-counts div {display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+  .rv-history-counts div+div {border:0}
+  .rv-history-counts b {font-size:15px;margin-top:0}
+}

@@ -61,8 +61,17 @@ def _browse():
         st.session_state.pref_error = str(error)
 
 
-@st.dialog("Настройки")
-def settings_dialog():
+@st.dialog("Настройки", width="large")
+def settings_dialog(show_history):
+    general, history_tab = st.tabs(["Общие", "История"], key="rv_settings_tabs", on_change="rerun")
+    with general:
+        _preferences()
+    if history_tab.open:
+        with history_tab:
+            show_history()
+
+
+def _preferences():
     dark = st.toggle("Тёмная тема", key="pref_dark")
     models = weight_files()
     if not models:
@@ -91,7 +100,7 @@ def settings_dialog():
         st.rerun()
 
 
-def show_header(component):
+def show_header(component, show_history):
     state = st.session_state
     if "preferences" not in state:
         state.preferences = read_settings()
@@ -104,4 +113,4 @@ def show_header(component):
             state.pref_model = state.preferences["model"]
         else:
             state.pop("pref_model", None)
-        settings_dialog()
+        settings_dialog(show_history)

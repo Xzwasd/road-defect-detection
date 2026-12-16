@@ -155,19 +155,24 @@ export default function ({parentElement, data, setTriggerValue}) {
     [...catalog.querySelectorAll(".rv-key")].forEach((row,i) =>
       row.setAttribute("aria-pressed", String(types.has([4,2,0,1,3][i]))));
     find(".rv-count").textContent = filtered.length + " из " + photos.length;
-    find(".rv-empty").hidden = filtered.length !== 0;
+    const empty = catalog.querySelector(".rv-empty");
+    empty.hidden = filtered.length !== 0;
+    empty.querySelector("span").textContent = presence.value === "yes" && !query && !types.size
+      ? "Снимков с дефектами нет." : "По вашему запросу ничего не найдено.";
     grid.replaceChildren();
     appendPage();
     catalog.scrollTop = 0;
   }
   search.oninput = apply;
   presence.onchange = () => { if (presence.value !== "yes") types.clear(); apply(); };
-  find(".rv-reset").onclick = () => {
+  function reset(filter) {
     search.value = "";
-    presence.value = "all";
+    presence.value = filter;
     types.clear();
     apply();
-  };
+  }
+  find(".rv-reset").onclick = () => reset("yes");
+  find(".rv-show-all").onclick = () => reset("all");
   more.onclick = appendPage;
   find(".rv-all").onclick = () => {
     if (!grid.childElementCount) apply();
@@ -181,7 +186,7 @@ export default function ({parentElement, data, setTriggerValue}) {
   legend(find(".rv-nav .rv-legend"),false);
   if (!ranked.length) {
     find(".rv-preview").replaceChildren(el("div", "rv-empty",
-      "При выбранном пороге дефекты не обнаружены. Все снимки доступны в «Смотреть все»."));
+      "Дефекты не обнаружены. Чтобы увидеть снимки, откройте «Смотреть все» и выберите «Все фотографии»."));
     return;
   }
   let columns = 0;

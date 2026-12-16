@@ -14,6 +14,9 @@
 .rv-review :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .rv-review [data-command=save],.rv-review [aria-pressed=true]{color:var(--accent);background:var(--hero);font-weight:600}
 .rv-review :disabled{color:var(--muted);background:var(--panel);cursor:default;border-style:dashed}
+.rv-review [data-command=save]{min-width:8.5rem}
+.rv-review [data-command=save][data-saving=true]{cursor:progress}
+.rv-review [data-command=save][data-saved=true]{border-color:var(--accent)}
 .rv-commands label{display:flex;align-items:center;gap:.45rem;cursor:pointer}
 .rv-commands input{accent-color:var(--accent)}
 .rv-notice{margin-top:.5rem;color:var(--muted)}

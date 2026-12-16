@@ -79,6 +79,7 @@
 
 .rv-gallery button.rv-all,
 .rv-gallery .rv-back,
+.rv-gallery .rv-show-all,
 .rv-gallery .rv-reset,
 .rv-gallery .rv-more {
     font-weight: 600;
@@ -244,6 +245,12 @@
 
 .rv-tools input::placeholder,
 .rv-legend small,
+.rv-tools select, .rv-tools option {
+    color: var(--ink);
+    background-color: var(--soft);
+    color-scheme: var(--rv-scheme, light)
+}
+
 .rv-empty {
     color: var(--muted)
 }
