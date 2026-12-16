@@ -1,4 +1,4 @@
-export default function ({parentElement, data}) {
+export default function ({parentElement, data, setTriggerValue}) {
   const {photos, palette, base} = data;
   const root = parentElement.querySelector(".rv-gallery");
   const find = selector => root.querySelector(selector);
@@ -13,15 +13,11 @@ export default function ({parentElement, data}) {
   const grid = find(".rv-catalog .rv-grid"), preview = find(".rv-preview .rv-grid");
   const types = new Set();
   let filtered = photos, active = photos, position = 0, scroll = 0;
-  // Keep the catalogue and its original numbering independent of the highlights.
-  const ranked = photos.filter(photo => photo.boxes.length).map(photo => ({
-    ...photo, best: photo.boxes.reduce((score, box) => Math.max(score, box.confidence), 0)
-  })).sort((a,b) => b.best - a.best);
   const pageSize = 24;
   find(".rv-total").textContent = photos.length;
 
   // The JPEG already contains the boxes. Hit-test with the actual displayed dimensions.
-  function frame(photo, large, direction) {
+  function frame(photo, large) {
     const area = el("div", "rv-frame");
     const [w,h] = photo.size;
     area.style.setProperty("--ratio", String(w/h));
@@ -29,9 +25,6 @@ export default function ({parentElement, data}) {
     image.alt = photo.name;
     image.loading = large ? "eager" : "lazy";
     image.decoding = "async";
-    if (direction) {
-      image.onload = () => { image.dataset.direction = direction; };
-    }
     image.src = base + (large ? "" : "thumb-") + photo.file;
     const hint = el("span", "rv-tooltip");
     hint.hidden = true;
@@ -50,7 +43,9 @@ export default function ({parentElement, data}) {
       hint.hidden = !nearest;
       if (!nearest) return;
       const defect = palette[nearest.class_id];
-      hint.textContent = defect.label + " · " + Math.round(100 * nearest.confidence) + "%";
+      hint.textContent = defect.label + " · " + (Number.isFinite(nearest.confidence) ? Math.round(100 * nearest.confidence) + "%" : "без оценки YOLO");
+      if (nearest.decision === "pending") hint.textContent += " · не проверено";
+      if (nearest.decision === "confirmed") hint.textContent += " · подтверждено";
       hint.style.borderLeftColor = defect.color;
       hint.style.left = Math.max(0, Math.min(x+10, r.width-hint.offsetWidth)) + "px";
       hint.style.top = (y > 45 ? y-hint.offsetHeight-9 : y+10) + "px";
@@ -59,13 +54,14 @@ export default function ({parentElement, data}) {
   }
 
   function show(index) {
-    const direction = viewer.open && active.length > 1 ? (index < position ? "prev" : "next") : null;
     position = (index+active.length) % active.length;
     const photo = active[position];
     find(".rv-name").textContent = photo.name;
     find(".rv-index").textContent = (position+1) + " / " + active.length;
-    find(".rv-stage").replaceChildren(frame(photo, true, direction));
+    find(".rv-stage").replaceChildren(frame(photo, true));
     find(".rv-prev").disabled = find(".rv-next").disabled = active.length < 2;
+    const review = find(".rv-review");
+    if (review) review.hidden = !photo.id;
     if (!viewer.open) viewer.showModal();
   }
   viewer.onkeydown = event => {
@@ -77,6 +73,11 @@ export default function ({parentElement, data}) {
   find(".rv-next").onclick = () => show(position+1);
   find(".rv-prev").onclick = () => show(position-1);
   find(".rv-close").onclick = () => viewer.close();
+  const review = find(".rv-review");
+  if (review && setTriggerValue) review.onclick = () => {
+    const id = active[position].id;
+    if (id) { viewer.close(); if (catalog.open) catalog.close(); setTriggerValue("review", id); }
+  };
   viewer.onclose = () => find(".rv-stage").replaceChildren();
 
   function card(photo, index, full) {
@@ -87,17 +88,12 @@ export default function ({parentElement, data}) {
     media.append(frame(photo, false));
     const caption = el("div","rv-caption");
     caption.append(el("span","rv-file",photo.name));
-    if (!full) {
-      const badge = el("span", "rv-score", (photo.best * 100).toFixed(1) + "%");
-      badge.title = "Максимальная уверенность модели";
-      caption.append(badge);
-    }
     for (const id of new Set(photo.boxes.map(box => box.class_id))) {
       caption.append(dot(id));
     }
     button.append(media, caption);
     button.onclick = () => {
-      active = full ? filtered : ranked;
+      active = full ? filtered : photos;
       show(index);
     };
     return button;
@@ -171,18 +167,13 @@ export default function ({parentElement, data}) {
   legend(find(".rv-preview .rv-legend"),false);
   legend(find(".rv-catalog .rv-legend"),true);
   legend(find(".rv-nav .rv-legend"),false);
-  if (!ranked.length) {
-    find(".rv-preview").replaceChildren(el("div", "rv-empty",
-      "При выбранном пороге дефекты не обнаружены. Все снимки доступны в «Смотреть все»."));
-    return;
-  }
   let columns = 0;
   const observer = new ResizeObserver(() => {
-    const count = Math.min(3, Math.max(1, Math.floor((preview.clientWidth+16)/232)));
+    const count = Math.max(1,Math.floor((preview.clientWidth+16)/232));
     if (columns === count) return;
     columns = count;
     preview.style.gridTemplateColumns = "repeat("+count+", minmax(0,1fr))";
-    preview.replaceChildren(...ranked.slice(0,count).map((photo,i) => card(photo,i,false)));
+    preview.replaceChildren(...photos.slice(0,count).map((photo,i) => card(photo,i,false)));
   });
   observer.observe(preview);
   return () => observer.disconnect();

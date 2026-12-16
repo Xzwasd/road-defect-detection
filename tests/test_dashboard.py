@@ -1,24 +1,41 @@
-import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-
 from streamlit.testing.v1 import AppTest
-
 from shared.contracts import ROOT
-from app.pipeline import Run
+from app.pipeline import process
 from app.uploader import Collection, Entry
+from test_inputs import photo
 
+class Detector:
+    def __init__(self):
+        self.n=0
+    def predict(self,*args):
+        self.n+=1
+        return [dict(class_id=4,confidence=.9,bbox=[2,2,20,20])] if self.n==1 else []
 
 class DashboardTests(TestCase):
-    def test_dashboard_receives_full_results(self):
-        results = json.loads((ROOT / "docs" / "results.json").read_text("utf-8"))
-        app = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"))
-        app.session_state["generation"] = 1
-        app.session_state["source"] = Collection("test", [Entry("photo.jpg", b"")])
-        app.session_state["run"] = Run(.25, None, results=results)
-        app.session_state["notice"] = ""
-        with patch("app.analytics.render_dashboard") as dashboard, patch("app.gallery.show_gallery"):
-            app.run(timeout=15)
-            self.assertFalse(app.exception)
-            dashboard.assert_called_once_with(results)
-            self.assertEqual(dashboard.call_args.args[0][1]["detections"], [])
+    def test_history_reopens_and_dashboard_gets_successful_images(self):
+        with TemporaryDirectory() as work:
+            root=Path(work)
+            data=Collection('Проверка', [Entry('a.png',photo()),Entry('b.png',photo()),Entry('bad.png',b'invalid')])
+            run=process(data,Detector(),.25,lambda *_: None,root)
+            self.addCleanup(run.previews.cleanup)
+            rid=run.image_ids[0].split('-')[0]
+            app=AppTest.from_file(str(ROOT/'app'/'streamlit_app.py'))
+            with patch('shared.contracts.ROOT',root), patch('streamlit.html'), \
+                 patch('app.analytics.render_dashboard') as dashboard, patch('app.gallery.show_gallery'), \
+                 patch('app.review.render_editor'), patch.object(Path,'read_text',self.read_assets):
+                app.run(timeout=15)
+                self.assertFalse(app.exception)
+                app.button(key='open_'+rid).click().run(timeout=15)
+                self.assertFalse(app.exception)
+                dashboard.assert_called_once_with(run.results)
+                self.assertEqual(dashboard.call_args.args[0][1]['detections'],[])
+
+    @staticmethod
+    def read_assets(path, encoding=None, errors=None):
+        target=ROOT/'app'/'assets'/path.name if path.parent.name=='assets' else path
+        with target.open(encoding=encoding,errors=errors) as f:
+            return f.read()
