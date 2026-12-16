@@ -56,6 +56,29 @@ class HistoryTests(TestCase):
         self.assertEqual(images[0][0]['name'],images[1][0]['name'])
         self.assertNotEqual(images[0][0]['id'],images[1][0]['id'])
 
+    def test_history_counts_original_photos_and_only_latest_review(self):
+        from app.review import save_review
+        rid, survey, lock = history.start(self.root, "Test", 2, .25, {})
+        self.addCleanup(lock.close)
+        Image.new("RGB", (50, 50)).save(self.root / "base.png")
+        box = dict(class_id=4, confidence=.9, bbox=[1, 2, 20, 30])
+        image = history.record(self.root, rid, 1, "same.png", (50, 50),
+                               "base.png", "one.jpg", [box, box])
+        history.record(self.root, rid, 2, "same.png", (50, 50), "base.png", "two.jpg")
+        history.mark(self.root, rid, "complete")
+        other, _, other_lock = history.start(self.root, "Test", 2, .75, {}, survey)
+        self.addCleanup(other_lock.close)
+        decisions = [dict(box, decision="confirmed", box_id=f"{image}-{i:06}",
+                          prediction_id=f"{image}-{i:06}") for i in range(2)]
+        save_review(self.root, image, 0, decisions, complete=True)
+        record, = history.surveys(self.root, [rid])
+        self.assertEqual((record["detected"], record["checked"], record["reviewed"]), (1, 1, 1))
+        save_review(self.root, image, 1, [], restore=True)
+        rows = {r["id"]: r for r in history.surveys(self.root)}
+        self.assertEqual((rows[rid]["checked"], rows[rid]["reviewed"]), (0, 1))
+        self.assertEqual((rows[other]["detected"], rows[other]["checked"]), (0, 0))
+        self.assertEqual(history.surveys(self.root, []), [])
+
     def test_cancel_before_first_and_on_final(self):
         det=Detector()
         stop=Event()

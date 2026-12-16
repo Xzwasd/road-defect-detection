@@ -28,6 +28,9 @@ class DashboardTests(TestCase):
             with patch('shared.contracts.ROOT',root), patch('streamlit.html'), \
                  patch('app.analytics.render_dashboard') as dashboard, patch('app.gallery.show_gallery'), \
                  patch('app.review.render_editor'), patch.object(Path,'read_text',self.read_assets):
+                history.metadata(root, history.current(root, rid)["survey_id"], "Улица", "", "Участок 42")
+                app.session_state["rv_history"] = True
+                app.session_state["history_query"] = "УЧАСТОК 42"
                 app.run(timeout=15)
                 self.assertFalse(app.exception)
                 app.button(key='open_'+rid).click().run(timeout=15)

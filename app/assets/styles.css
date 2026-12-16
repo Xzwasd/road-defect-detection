@@ -1,5 +1,5 @@
 :root{--ground:#f5f5f7;--panel:#fff;--ink:#17202e;--muted:#58667a;--line:#e1e6ee;--soft:#f5f8fc;--accent:#066de0;--hero:#e0efff;--shadow:0 6px 24px #1a395305;--face:"Segoe UI",system-ui,sans-serif}
-html[data-rv=dark]{--ground:#141417;--panel:#1c1c1e;--ink:#f3f5fa;--muted:#b0bdcf;--line:#393c45;--soft:#25272e;--accent:#65b2ff;--hero:#192b43;--shadow:none;color-scheme:dark}
+html[data-rv=dark]{--rv-scheme:dark;--ground:#141417;--panel:#1c1c1e;--ink:#f3f5fa;--muted:#b0bdcf;--line:#393c45;--soft:#25272e;--accent:#65b2ff;--hero:#192b43;--shadow:none;color-scheme:dark}
 [data-testid="stAppViewContainer"],[data-testid="stApp"]{background:var(--ground);color:var(--ink);font-family:var(--face)}
 [data-testid="stHeader"],[data-testid="stToolbar"],#MainMenu,footer,[data-testid="stStatusWidget"]{display:none!important}
 [data-testid="stMainBlockContainer"]{max-width:1232px;padding:24px 36px 64px;margin:0 auto}
@@ -133,8 +133,40 @@ html[data-rv=dark] .rv-sun {opacity:0;transform:translate(-15px,65px)}
 html[data-rv=dark] .st-key-resultsbox :is([data-baseweb="input"],input,[data-testid="stNumberInput"] button) {
   color:var(--ink)!important;background:var(--soft)!important;border-color:var(--line)!important}
 html[data-rv=dark] .st-key-resultsbox input::placeholder {color:var(--muted)}
-.st-key-resultsbox :is([data-testid="stRadio"],[data-testid="stCheckbox"],
-  [data-testid="stExpander"] summary) p {color:var(--ink)!important}
+/* History, review and result controls also live outside the analytics panel. */
+html[data-rv=dark] :is([data-testid=stRadio],[data-testid=stCheckbox],[data-testid=stExpander] summary)
+  :is(p,span,svg,[data-testid=stMarkdownContainer]) {color:var(--ink)!important}
+html[data-rv=dark] [data-testid=stExpander] summary {
+  background:var(--panel)!important;color:var(--ink)!important}
+html[data-rv=dark] [data-testid=stExpander] summary:is(:hover,:focus,:active,[aria-expanded=true]) {
+  background:var(--soft)!important;color:var(--ink)!important}
+html[data-rv=dark] [data-testid=stExpander] summary:focus-visible {
+  outline:2px solid var(--accent);outline-offset:-2px}
+html[data-rv=dark] [data-testid=stCaptionContainer] {opacity:1!important}
+html[data-rv=dark] :is([data-testid=stPopoverButton],[data-testid=stBaseButton-secondaryFormSubmit]) {
+  color:var(--accent)!important;background:var(--soft)!important;border:1px solid var(--line)!important;
+  border-radius:10px;min-height:44px}
+html[data-rv=dark] [data-testid=stPopoverButton]:is(:hover,[aria-expanded=true]) {
+  border-color:var(--accent)!important;background:var(--hero)!important}
+html[data-rv=dark] :is([data-testid=stCaptionContainer],[data-testid=stText]) :is(p,span,small) {
+  color:var(--muted)!important}
+html[data-rv=dark] [data-testid=stAlert] [data-testid=stAlertContainer] {
+  background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)}
+html[data-rv=dark] [data-testid=stAlert] :is(p,span,small) {color:var(--ink)!important}
+.st-key-rv_export summary p {font:650 18px var(--face)}
+.st-key-rv_export [data-testid=stDownloadButton] p {font-weight:600}
+html[data-rv=dark] :is([data-testid=stPopoverBody],[data-testid=stTextArea] textarea) {
+  background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-rv=dark] [data-testid=stPopoverBody] :is(p,label,textarea) {color:var(--ink)!important}
+html[data-rv=dark] [data-testid=stTextArea] :is([data-baseweb=textarea],textarea,[data-testid=stTextAreaRootElement],div:has(> textarea)) {
+  background:var(--soft)!important;border-color:var(--line)!important;box-shadow:none!important}
+html[data-rv=dark] [data-testid=stTextArea] textarea:focus {outline:1px solid var(--accent);outline-offset:-1px}
+html[data-rv=dark] [data-testid=stDateInputField] {
+  background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line)!important;
+  border-radius:10px;box-shadow:none!important}
+html[data-rv=dark] [data-testid=stDateInputField] :is(span,svg,button,[role=spinbutton]) {
+  color:var(--ink)!important;background:transparent!important}
+html[data-rv=dark] [data-testid=stDateInputField] [data-placeholder] {color:var(--muted)!important}
 .st-key-resultsbox [data-testid="stDownloadButton"] button {
   color:var(--accent);background:var(--soft);border-color:var(--line)}
 .st-key-resultsbox .js-plotly-plot .hoverlayer .hovertext tspan {fill:var(--ink)!important}

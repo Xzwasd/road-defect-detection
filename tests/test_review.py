@@ -1,11 +1,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
 from app import history
-from app.review import ReviewConflict, reviewed_image, revision_status, save_review
+from app.review import ReviewConflict, render_editor, reviewed_image, revision_status, save_review
 
 
 class TestReview(unittest.TestCase):
@@ -44,6 +45,24 @@ class TestReview(unittest.TestCase):
         _, restored = reviewed_image(self.root, self.image)
         self.assertEqual([b["class_id"] for b in restored], [0,1,2])
         self.assertEqual([b["decision"] for b in restored], ["pending"]*3)
+
+    def test_save_updates_same_editor_before_render(self):
+        session = {}
+        with patch("streamlit.session_state", session), \
+             patch("streamlit.cache_resource", lambda fn: fn), \
+             patch("streamlit.components.v2.component") as factory, \
+             patch("streamlit.rerun") as rerun:
+            render_editor(self.root, self.image)
+            widget = factory.return_value
+            key = widget.call_args.kwargs["key"]
+            for version in (0, 1):
+                session[key] = {"commit": dict(version=version, boxes=self.original,
+                                               complete=False, restore=False)}
+                widget.call_args.kwargs["on_commit_change"]()
+                render_editor(self.root, self.image)
+                self.assertEqual(widget.call_args.kwargs["key"], key)
+                self.assertEqual(widget.call_args.kwargs["data"]["version"], version + 1)
+            rerun.assert_not_called()
 
     def test_incomplete_cannot_finish(self):
         with self.assertRaisesRegex(ValueError, "всем"):

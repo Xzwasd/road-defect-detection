@@ -219,19 +219,22 @@ def render_editor(root, image_id):
         preview.thumbnail((1600, 1600))
         preview.save(data, format="JPEG", quality=86)
     number = rev["number"] if rev else 0
-    key = f"review-{image_id}-{number}"
-    result = component()(data=dict(photo="data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode(),
-                                  width=image["width"], height=image["height"], boxes=boxes,
-                                  complete=bool(rev and rev["complete"]), version=number,
-                                  classes=[dict(id=k,label=v.label,color=v.color) for k,v in CLASSES.items()]),
-                         key=key, on_commit_change=lambda: None)
-    if result.commit and result.commit.get("nonce") != st.session_state.get(key+"-seen"):
-        command = result.commit
-        st.session_state[key+"-seen"] = command["nonce"]
+    # Keep one editor mounted per photo. Apply the trigger before the script
+    # renders the history, gallery and analytics, so they all see the same version.
+    key = f"review-{image_id}"
+
+    def commit():
+        command = st.session_state[key]["commit"]
         try:
             save_review(root, image_id, command["version"], command["boxes"],
                         command["complete"], command["restore"])
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            st.error(str(exc))
-        else:
-            st.rerun()
+            st.session_state[key + "-error"] = str(exc)
+
+    component()(data=dict(photo="data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode(),
+                         width=image["width"], height=image["height"], boxes=boxes,
+                         complete=bool(rev and rev["complete"]), version=number,
+                         classes=[dict(id=k,label=v.label,color=v.color) for k,v in CLASSES.items()]),
+                key=key, on_commit_change=commit)
+    if error := st.session_state.pop(key + "-error", None):
+        st.error(error)

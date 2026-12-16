@@ -1,6 +1,7 @@
 """Prepare downloads for the current run and the exact records shown in the panel."""
 
 from datetime import datetime
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -93,9 +94,8 @@ def _report_dialog(signature, with_zip):
 
 
 def render_export(results, metrics, selected):
-    st.markdown("### Экспорт")
     state = st.session_state
-    mode = st.radio("Состав экспорта", MODES, horizontal=True, key="analytics_mode")
+    mode = st.selectbox("Состав экспорта", MODES, key="analytics_mode")
     records = build_export_records(results, metrics["selected_results"], selected, mode)
     include_pdf = st.checkbox("Добавить PDF в ZIP", key="analytics_include_pdf")
     threshold = metrics["confidence_threshold"]
@@ -140,6 +140,14 @@ def render_export(results, metrics, selected):
     st.download_button("Скачать отчёт CSV", key="rv_csv", data=csv, file_name=csv_name, mime="text/csv",
                        width="stretch", on_click=_save_csv if folder else "ignore",
                        args=(folder, csv_name, csv) if folder else None)
+    reviewed = getattr(run, "revision", "model") == "reviewed"
+    payload = {"schema_version": 2, "images": records} if reviewed else records
+    st.download_button(
+        "Скачать JSON с правками" if reviewed else "Скачать исходный JSON",
+        data=json.dumps(payload, ensure_ascii=False, indent=2),
+        file_name="results-v2.json" if reviewed else "results.json",
+        mime="application/json", width="stretch", on_click="ignore",
+    )
     left, right = st.columns(2)
     want_pdf = left.button("Подготовить PDF-отчёт", width="stretch")
     want_zip = right.button("Создать ZIP", width="stretch")

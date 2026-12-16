@@ -289,5 +289,5 @@ def render_dashboard(results: list[ImageResult]) -> None:
     _render_charts(metrics)
     _render_review(metrics["review_images"])
     _render_details(metrics["image_details"])
-    st.divider()
-    render_export(results, metrics, state.analytics_selected)
+    with st.expander("Экспорт", icon=":material/download:", key="rv_export"):
+        render_export(results, metrics, state.analytics_selected)

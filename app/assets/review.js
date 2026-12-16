@@ -1,6 +1,7 @@
 export default function ({parentElement,data,setTriggerValue}) {
   const {width:w,height:h,photo,classes,version}=data;
   const root=parentElement.querySelector(".rv-review");
+  root.dataset.version=String(version);
   const svg=root.querySelector("svg"), list=root.querySelector(".rv-list");
   const notice=root.querySelector(".rv-notice"), complete=root.querySelector(".rv-complete");
   const namespace="http://www.w3.org/2000/svg";
@@ -128,20 +129,22 @@ export default function ({parentElement,data,setTriggerValue}) {
   };
   const warn=(event)=>{if(snapshot()!==initial){event.preventDefault();event.returnValue="";}};
   const guard=(event)=>{
-    if(snapshot()===initial||event.composedPath().includes(root))return;
+    if(!root.isConnected||snapshot()===initial||event.composedPath().includes(root))return;
     if(!event.composedPath().some(node=>node instanceof Element &&
-          node.matches("button,a,input,select,[role=button],[role=combobox],[role=option]")))return;
+          node.matches("button,a,input,select,summary,[role=button],[role=combobox],[role=option]")))return;
     if(!confirm("Покинуть редактор без сохранения? Нажмите «Отмена», чтобы вернуться и сохранить правки.")){
       event.preventDefault();event.stopImmediatePropagation();
     }else{
-      boxes=structuredClone(data.boxes);complete.checked=data.complete;back=[];forward=[];adding=false;draw();
+      boxes=structuredClone(data.boxes);complete.checked=data.complete;back=[];forward=[];adding=false;draw();notify();
     }
   };
-  window.addEventListener("beforeunload",warn);
-  document.addEventListener("click",guard,true);
+  // A new revision reuses the same host. Retire the previous draft's guards.
+  root.rvGuards?.abort();
+  const controller=new AbortController();
+  root.rvGuards=controller;
+  window.addEventListener("beforeunload",warn,{signal:controller.signal});
+  document.addEventListener("click",guard,{capture:true,signal:controller.signal});
   draw();
-  return ()=>{
-    window.removeEventListener("beforeunload",warn);
-    document.removeEventListener("click",guard,true);
-  };
+  notify();
+  return ()=>controller.abort();
 }

@@ -187,9 +187,10 @@ render_dashboard(st.session_state.records)
 
     def test_selected_mode_and_invalidated_pdf(self):
         app = self.dashboard()
+        self.assertIn("Экспорт", [section.label for section in app.expander])
         self.click(app, "Открыть детализацию")
         app.checkbox[2].check().run()
-        app.radio[0].set_value("Отмеченные снимки").run()
+        app.selectbox(key="analytics_mode").select("Отмеченные снимки").run()
         with patch("app.analytics.panel.create_pdf", wraps=create_pdf) as pdf:
             self.click(app, "Подготовить PDF-отчёт")
             self.click(app, "Сформировать")
@@ -199,7 +200,7 @@ render_dashboard(st.session_state.records)
         app.selectbox[0].select("Без обнаружений").run()
         self.assertFalse(app.session_state["analytics_selected"])
         self.assertFalse(app.get("download_button"))
-        app.radio[0].set_value("Все обработанные фотографии").run()
+        app.selectbox(key="analytics_mode").select("Все обработанные фотографии").run()
         self.click(app, "Создать ZIP")
         with ZipFile(BytesIO(app.session_state["analytics_zip"])) as archive:
             self.assertEqual(len(json.loads(archive.read("results.json"))), 3)

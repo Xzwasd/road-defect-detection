@@ -2,7 +2,6 @@
 from datetime import datetime
 from functools import partial
 from html import escape
-import json
 from pathlib import Path
 import sys
 
@@ -84,7 +83,7 @@ def open_run(rid):
 def initialize():
     history.init(ROOT)
     history.recover(ROOT)
-    for row in history.surveys(ROOT):
+    for row in history.list_runs(ROOT):
         if (row["status"] == "interrupted" and
                 not (history.output_directory(ROOT, row) / "results.json").exists()):
             try:
@@ -128,12 +127,15 @@ def progress():
 
 
 def history_panel(busy):
-    with st.expander("История"):
-        col1,col2,col3 = st.columns(3)
-        query=col1.text_input("Название или улица",key="history_query").casefold().strip()
-        period=col2.date_input("Период",value=(),key="history_dates")
-        status=col3.selectbox("Статус",["Все",*history.STATUSES.values()],key="history_status")
-        rows=history.surveys(ROOT)
+    panel = st.expander("История", key="rv_history", on_change="rerun")
+    if not panel.open:
+        return
+    with panel:
+        col1, col2, col3 = st.columns(3)
+        query = col1.text_input("Название, адрес или заметка", key="history_query").casefold().strip()
+        period = col2.date_input("Период", value=(), key="history_dates", format="DD.MM.YYYY")
+        status = col3.selectbox("Статус", ["Все", *history.STATUSES.values()], key="history_status")
+        rows = history.list_runs(ROOT)
         known={row["id"] for row in rows}|{Path(row["imported_from"]).parent.name for row in rows if row["imported_from"]}
         old=[p for p in (ROOT/"outputs").glob("*/results.json") if p.parent.name not in known]
         if old:
@@ -144,21 +146,42 @@ def history_panel(busy):
                     st.rerun()
                 except (ValueError,OSError,KeyError,TypeError) as error:
                     st.error(f"Не удалось импортировать: {error}")
-        shown=0
+        matches = []
         for row in rows:
-            stamp=datetime.fromisoformat(row["started"]).astimezone()
-            if query not in (row["title"]+" "+row["address"]).casefold():
+            if query not in " ".join((row["title"], row["address"], row["note"])).casefold():
                 continue
-            if len(period)==2 and not period[0]<=stamp.date()<=period[1]:
+            if status != "Все" and history.STATUSES[row["status"]] != status:
                 continue
-            status_text=history.STATUSES[row["status"]]
-            if status!="Все" and status!=status_text:
+            day = datetime.fromisoformat(row["started"]).astimezone().date()
+            if period and not period[0] <= day <= period[-1]:
                 continue
-            shown+=1
-            confidence=f'{row["confidence"]:.0%}' if row["confidence"] is not None else "неизвестен"
-            checked="Проверено" if row["saved"] and row["checked"]==row["saved"] else ("Проверяется" if row["reviewed"] else "Не проверено")
-            st.text(f'{stamp:%d.%m.%Y %H:%M} · {row["title"]} · {row["address"] or "Адрес не указан"}')
-            st.caption(f'{status_text} · {row["saved"]+row["skipped"]}/{row["total"]} обработано · ошибок {row["skipped"]} · порог {confidence} · {checked}')
+            matches.append(row["id"])
+        if not matches:
+            st.caption("Обследований по этим условиям нет.")
+            return
+
+        page_size = 10
+        pages = (len(matches) + page_size - 1) // page_size
+        filters = (query, period, status)
+        if state.get("history_filters") != filters:
+            state.history_filters = filters
+            state.history_page = 1
+        start = 0
+        if pages > 1:
+            state.history_page = min(state.get("history_page", 1), pages)
+            page = st.number_input("Страница истории", 1, pages, key="history_page")
+            start = (page - 1) * page_size
+            st.caption(f"Показано {start + 1}–{min(start + page_size, len(matches))} из {len(matches)}")
+        for row in history.surveys(ROOT, matches[start:start + page_size]):
+            rid = row["id"]
+            stamp = datetime.fromisoformat(row["started"]).astimezone()
+            confidence = f'{row["confidence"]:.0%}' if row["confidence"] is not None else "неизвестен"
+            model = row["model_name"] or row["weights_file"] or "Модель неизвестна"
+            status_text = history.STATUSES[row["status"]]
+            st.text(f'{stamp:%d.%m.%Y %H:%M:%S} · {row["title"]} · {row["address"] or "Адрес не указан"}')
+            st.caption(f'{status_text} · запуск {rid[:8]} · {model} · порог {confidence}')
+            st.caption(f'Сохранено {row["saved"]} из {row["total"]} · пропущено {row["skipped"]} · '
+                       f'с обнаружениями модели {row["detected"]} · проверено {row["checked"]} из {row["saved"]}')
             if row["status"] in history.ACTIVE:
                 if not busy and active_job(ROOT, row["id"]):
                     if st.button("Показать обработку", key="attach_" + row["id"]):
@@ -166,11 +189,11 @@ def history_panel(busy):
                         st.rerun()
                 continue
             left,middle,right=st.columns(3)
-            rid=row["id"]
             if left.button("Открыть",key="open_"+rid, disabled=busy):
                 open_run(rid)
                 st.rerun()
-            with middle.popover("Название / адрес / заметка"):
+            with middle.popover("Название / адрес / заметка", key="edit_" + rid):
+                st.caption("Эти поля общие для всех запусков обследования.")
                 with st.form("meta_"+rid):
                     title=st.text_input("Название",row["title"])
                     address=st.text_input("Адрес",row["address"])
@@ -178,7 +201,7 @@ def history_panel(busy):
                     if st.form_submit_button("Сохранить"):
                         history.metadata(ROOT,row["survey_id"],title,address,note)
                         st.rerun()
-            with right.popover("Удалить"):
+            with right.popover("Удалить", key="remove_" + rid):
                 st.write("Будут удалены запись запуска, локальные копии снимков и правки. Исходные файлы сохранятся.")
                 if row["save_folder"]:
                     st.caption("Файлы в выбранной папке сохранения останутся на диске.")
@@ -190,8 +213,6 @@ def history_panel(busy):
                         st.rerun()
                     except (OSError,ValueError) as error:
                         st.error(str(error))
-        if not shown:
-            st.caption("Обследований по этим условиям нет.")
 
 
 def result_panel(rid):
@@ -231,12 +252,6 @@ def result_panel(rid):
         render_editor(ROOT, selected)
     with st.container(key="resultsbox"):
         render_dashboard(run.results)
-    if reviewed:
-        st.download_button("Скачать проверяемый JSON",json.dumps({"schema_version":2,"images":run.results},ensure_ascii=False,indent=2),
-                           file_name="results-v2.json",mime="application/json")
-    else:
-        st.download_button("Скачать исходный JSON",json.dumps(run.results,ensure_ascii=False,indent=2),
-                           file_name="results.json",mime="application/json")
 
 
 def main():

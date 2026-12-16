@@ -181,14 +181,33 @@ def images(root, run_id):
     return [(im, grouped[im['id']]) for im in entries]
 
 
-def surveys(root):
+def list_runs(root):
+    """Lightweight index for startup, filtering and recovery, without scanning images."""
     with session(root) as db:
-        return db.execute("""SELECT r.*,s.title,s.address,s.note,
-                          (SELECT count(*) FROM images i WHERE i.run_id=r.id AND
-                           (SELECT complete FROM revisions v WHERE v.image_id=i.id ORDER BY number DESC LIMIT 1)=1) AS checked,
-                          (SELECT count(*) FROM images i WHERE i.run_id=r.id AND
-                           EXISTS(SELECT 1 FROM revisions v WHERE v.image_id=i.id)) AS reviewed
-                          FROM runs r JOIN surveys s ON s.id=r.survey_id ORDER BY started DESC""").fetchall()
+        return db.execute("""
+            SELECT r.*, s.title, s.address, s.note
+            FROM runs r JOIN surveys s ON s.id=r.survey_id ORDER BY r.started DESC, r.id
+        """).fetchall()
+
+
+def surveys(root, run_ids=None):
+    """Fetch counts for the visible page using only the latest review of each image."""
+    if run_ids is not None and not run_ids:
+        return []
+    where = "" if run_ids is None else "WHERE r.id IN (" + ",".join("?" * len(run_ids)) + ")"
+    with session(root) as db:
+        return db.execute(f"""
+            SELECT r.*, s.title, s.address, s.note,
+                   count(v.id) AS reviewed, coalesce(sum(v.complete), 0) AS checked,
+                   sum(EXISTS(SELECT 1 FROM predictions p WHERE p.image_id=i.id)) AS detected
+            FROM runs r JOIN surveys s ON s.id=r.survey_id
+            LEFT JOIN images i ON i.run_id=r.id AND i.status='ok'
+            LEFT JOIN revisions v ON v.id=(
+                SELECT id FROM revisions WHERE image_id=i.id ORDER BY number DESC LIMIT 1
+            )
+            {where}
+            GROUP BY r.id ORDER BY r.started DESC, r.id
+        """, run_ids or ()).fetchall()
 
 
 def metadata(root, survey_id, title, address, note):
@@ -215,7 +234,7 @@ def remove(root, run_id):
 
 
 def recover(root):
-    for row in surveys(root):
+    for row in list_runs(root):
         if row['status'] not in ACTIVE:
             continue
         try:
