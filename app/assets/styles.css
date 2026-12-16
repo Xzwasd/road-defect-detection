@@ -441,7 +441,13 @@ html[data-rv=dark] .st-key-rv_metrics > :nth-child(4) {--accent:#b3abdd}
 }
 
 /* Settings and locally saved analyses */
-[data-testid=stDialog] [role=dialog]:has(.st-key-rv_settings_tabs) {max-width:min(820px,96vw)}
+/* Center the wrapper that positions both the settings panel and its close button. */
+[data-testid=stDialog]:has(.st-key-rv_settings_tabs) {align-items:center;padding-block:16px}
+[data-testid=stDialog] > :has(> [role=dialog] .st-key-rv_settings_tabs) {
+  width:820px;max-width:calc(100% - 32px);margin-block:0}
+[data-testid=stDialog] [role=dialog]:has(.st-key-rv_settings_tabs) {
+  width:100%;max-height:calc(var(--visual-viewport-height,100dvh) - 32px);
+  overflow-y:auto;scrollbar-color:var(--muted) var(--panel)}
 .st-key-rv_settings_tabs [role=tab] p {color:var(--muted)!important;font:600 16px var(--face)}
 .st-key-rv_settings_tabs [role=tab][aria-selected=true] p {color:var(--accent)!important}
 .st-key-rv_settings_tabs [data-baseweb=tab-highlight] {background-color:var(--accent)}
