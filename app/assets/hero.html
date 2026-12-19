@@ -5,118 +5,145 @@
   </div>
   <svg aria-hidden="true" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMid slice">
     <defs>
-      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92C6FF"/><stop offset=".62" stop-color="#E9F5FF"/></linearGradient>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#92C6FF" />
+        <stop offset=".62" stop-color="#E9F5FF" />
+      </linearGradient>
       <radialGradient id="rv-sunlight">
-        <stop offset=".32" stop-color="#FFF8C6" stop-opacity=".82"/>
-        <stop offset=".51" stop-color="#FFF4BE" stop-opacity=".36"/>
-        <stop offset="1" stop-color="#FFF4BE" stop-opacity="0"/>
+        <stop offset=".32" stop-color="#FFF8C6" stop-opacity=".82" />
+        <stop offset=".51" stop-color="#FFF4BE" stop-opacity=".36" />
+        <stop offset="1" stop-color="#FFF4BE" stop-opacity="0" />
       </radialGradient>
       <linearGradient id="rv-cloud-light" x2="0" y2="1">
-        <stop stop-color="#FFFFFF" stop-opacity=".94"/>
-        <stop offset="1" stop-color="#F6FAFF" stop-opacity=".56"/>
+        <stop stop-color="#FFFFFF" stop-opacity=".94" />
+        <stop offset="1" stop-color="#F6FAFF" stop-opacity=".56" />
       </linearGradient>
       <path id="rv-cloud" fill="url(#rv-cloud-light)"
-            d="M0 25Q4 18 18 18Q22 8 36 11C44-5 72-3 77 13Q91 10 98 20Q112 20 117 25Q62 29 0 25Z"/>
+        d="M0 25Q4 18 18 18Q22 8 36 11C44-5 72-3 77 13Q91 10 98 20Q112 20 117 25Q62 29 0 25Z" />
       <g id="rv-haze">
-        <use href="#rv-cloud" transform="translate(40 43) scale(.8 .55)"/>
-        <use href="#rv-cloud" transform="translate(194 56) scale(.63 .48)"/>
-        <use href="#rv-cloud" transform="translate(349 64) scale(.78 .56)"/>
-        <use href="#rv-cloud" transform="translate(493 47) scale(.55 .38)"/>
+        <use href="#rv-cloud" transform="translate(40 43) scale(.8 .55)" />
+        <use href="#rv-cloud" transform="translate(194 56) scale(.63 .48)" />
+        <use href="#rv-cloud" transform="translate(349 64) scale(.78 .56)" />
+        <use href="#rv-cloud" transform="translate(493 47) scale(.55 .38)" />
       </g>
       <g id="rv-cumulus">
-        <use href="#rv-cloud" transform="translate(100 32) scale(.85 .74)"/>
-        <use href="#rv-cloud" transform="translate(261 24)"/>
-        <use href="#rv-cloud" transform="translate(506 20) scale(.72 .68)"/>
+        <use href="#rv-cloud" transform="translate(100 32) scale(.85 .74)" />
+        <use href="#rv-cloud" transform="translate(261 24)" />
+        <use href="#rv-cloud" transform="translate(506 20) scale(.72 .68)" />
       </g>
       <linearGradient id="rv-twilight" x2="0" y2="1">
-        <stop stop-color="#081636"/>
-        <stop offset=".48" stop-color="#233F80"/>
-        <stop offset=".79" stop-color="#686BB2"/>
-        <stop offset="1" stop-color="#C89DBE"/>
+        <stop stop-color="#081636" />
+        <stop offset=".48" stop-color="#233F80" />
+        <stop offset=".79" stop-color="#686BB2" />
+        <stop offset="1" stop-color="#C89DBE" />
       </linearGradient>
       <radialGradient id="rv-halo">
-        <stop stop-color="#C8EBFF" stop-opacity=".42"/>
-        <stop offset=".48" stop-color="#7EB8FF" stop-opacity=".18"/>
-        <stop offset="1" stop-color="#568DFF" stop-opacity="0"/>
+        <stop stop-color="#C8EBFF" stop-opacity=".42" />
+        <stop offset=".48" stop-color="#7EB8FF" stop-opacity=".18" />
+        <stop offset="1" stop-color="#568DFF" stop-opacity="0" />
       </radialGradient>
       <linearGradient id="rv-tail">
-        <stop stop-color="#FFFCE7"/>
-        <stop offset=".35" stop-color="#C9E9FF" stop-opacity=".76"/>
-        <stop offset="1" stop-color="#90CAFF" stop-opacity="0"/>
+        <stop stop-color="#FFFCE7" />
+        <stop offset=".35" stop-color="#C9E9FF" stop-opacity=".76" />
+        <stop offset="1" stop-color="#90CAFF" stop-opacity="0" />
       </linearGradient>
-      <path id="rv-glint" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5Z"/>
-      <linearGradient id="fade"><stop stop-color="var(--hero)"/><stop offset=".48" stop-color="var(--hero)" stop-opacity="0"/></linearGradient>
-      <linearGradient id="asphalt" x2=".15" y2="1"><stop stop-color="#83A5C8"/><stop offset="1" stop-color="#28466F"/></linearGradient>
-      <path id="pine" d="M0 0l-5 14h2l-5 12h3l-6 12h9v6h4v-6h9L5 26h3L3 14h2Z"/>
-      <g id="wood"><use href="#pine" y="12"/><use href="#pine" x="14" y="6"/><use href="#pine" x="31" y="16"/><use href="#pine" x="44"/><use href="#pine" x="61" y="8"/></g>
+      <path id="rv-glint" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5Z" />
+      <linearGradient id="fade">
+        <stop stop-color="var(--hero)" />
+        <stop offset=".48" stop-color="var(--hero)" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="asphalt" x2=".15" y2="1">
+        <stop stop-color="#83A5C8" />
+        <stop offset="1" stop-color="#28466F" />
+      </linearGradient>
+      <path id="pine" d="M0 0l-5 14h2l-5 12h3l-6 12h9v6h4v-6h9L5 26h3L3 14h2Z" />
+      <g id="wood">
+        <use href="#pine" y="12" />
+        <use href="#pine" x="14" y="6" />
+        <use href="#pine" x="31" y="16" />
+        <use href="#pine" x="44" />
+        <use href="#pine" x="61" y="8" />
+      </g>
     </defs>
-    <path fill="url(#sky)" d="M0 0H620V250H0z"/>
-    <path class="rv-night" fill="url(#rv-twilight)" d="M0 0H620V153H0Z"/>
+    <path fill="url(#sky)" d="M0 0H620V250H0z" />
+    <path class="rv-night" fill="url(#rv-twilight)" d="M0 0H620V153H0Z" />
     <!-- Each cloud bank repeats one viewBox width away for seamless drift. -->
     <g class="rv-clouds">
       <g class="rv-drift rv-distant" opacity=".66">
-        <use href="#rv-haze" x="-620"/><use href="#rv-haze"/>
+        <use href="#rv-haze" x="-620" />
+        <use href="#rv-haze" />
       </g>
     </g>
     <g class="rv-sun">
-      <circle class="rv-glow" cx="458" cy="66" r="85" fill="url(#rv-sunlight)"/>
-      <circle cx="458" cy="66" r="30" fill="#FFFCE7"/>
+      <circle class="rv-glow" cx="458" cy="66" r="85" fill="url(#rv-sunlight)" />
+      <circle cx="458" cy="66" r="30" fill="#FFFCE7" />
     </g>
     <g class="rv-clouds">
       <g class="rv-drift">
-        <use href="#rv-cumulus" x="-620"/><use href="#rv-cumulus"/>
+        <use href="#rv-cumulus" x="-620" />
+        <use href="#rv-cumulus" />
       </g>
     </g>
     <g class="rv-stars" fill="#F5FAFF">
-      <path stroke="#CDE8FF" stroke-width="1.7" stroke-linecap="round"
-            d="M96 35h0m31 12h0m17-28h0m39 16h0m-21 25h0m45-37h0m18 18h0m-9 24h0
+      <path stroke="#CDE8FF" stroke-width="1.7" stroke-linecap="round" d="M96 35h0m31 12h0m17-28h0m39 16h0m-21 25h0m45-37h0m18 18h0m-9 24h0
                M246 11h0m2 47h0m17-25h0m16 21h0m24-35h0m4 22h0m15 26h0m9-39h0
                M352 9h0m-5 41h0m22 13h0m-4 22h0m25-35h0m3-31h0m28 14h0m-1 35h0
-               M442 16h0m28 4h0m24 37h0m16 7h0m12-51h0m23 24h0m13-27h0m28 12h0m22-9h0"/>
+               M442 16h0m28 4h0m24 37h0m16 7h0m12-51h0m23 24h0m13-27h0m28 12h0m22-9h0" />
       <path stroke="#FFF6DD" stroke-width="2.8" stroke-linecap="round"
-            d="M202 53h0M286 24h0M338 64h0M379 33h0M409 84h0M500 27h0M536 49h0M598 34h0"/>
-      <use href="#rv-glint" x="170" y="24"/>
-      <use href="#rv-glint" x="252" y="46"/>
-      <use href="#rv-glint" x="353" y="33"/>
-      <use href="#rv-glint" x="399" y="63"/>
-      <use href="#rv-glint" x="519" y="39"/>
-      <use href="#rv-glint" x="573" y="26"/>
+        d="M202 53h0M286 24h0M338 64h0M379 33h0M409 84h0M500 27h0M536 49h0M598 34h0" />
+      <use href="#rv-glint" x="170" y="24" />
+      <use href="#rv-glint" x="252" y="46" />
+      <use href="#rv-glint" x="353" y="33" />
+      <use href="#rv-glint" x="399" y="63" />
+      <use href="#rv-glint" x="519" y="39" />
+      <use href="#rv-glint" x="573" y="26" />
     </g>
     <!-- The landscape below masks the end of the meteor's path. -->
     <g transform="translate(432 18) rotate(-23)">
       <g class="rv-meteor">
-        <path d="M0-1.6 78 0 0 1.6Z" fill="url(#rv-tail)"/>
-        <circle r="10" fill="url(#rv-halo)"/>
-        <circle r="2" fill="#FFFCE7"/>
+        <path d="M0-1.6 78 0 0 1.6Z" fill="url(#rv-tail)" />
+        <circle r="10" fill="url(#rv-halo)" />
+        <circle r="2" fill="#FFFCE7" />
       </g>
     </g>
     <g class="rv-moon">
-      <circle cx="457" cy="62" r="84" fill="url(#rv-halo)"/>
-      <path fill="#FFF7D6" d="M464 34A29 29 0 1 0 484 75A26 26 0 0 1 464 34Z"/>
-      <use href="#rv-glint" x="478" y="50" fill="#FFF7D6"/>
+      <circle cx="457" cy="62" r="84" fill="url(#rv-halo)" />
+      <path fill="#FFF7D6" d="M464 34A29 29 0 1 0 484 75A26 26 0 0 1 464 34Z" />
+      <use href="#rv-glint" x="478" y="50" fill="#FFF7D6" />
     </g>
-    <path fill="var(--rv-peaks, #C5E1FA)" d="M0 105 120 62l100 42 73-36 106 54 93-34 75-53 53 24v145H0z"/>
-    <path fill="var(--rv-ridge, #97BFE9)" d="M0 148 169 91 304 123 350 110 430 130 552 85 620 97V200H0z"/>
-    <path fill="var(--rv-hills, #6BA5DF)" d="M0 149 194 108 319 140 469 128 620 95V194H0z"/>
-    <g fill="var(--rv-pines, #558FC6)"><use href="#wood" x="180" y="95"/><use href="#wood" x="237" y="103"/><use href="#wood" x="458" y="91"/><use href="#wood" x="512" y="80"/><use href="#wood" x="565" y="68"/></g>
-    <path fill="var(--rv-valley, #4585BA)" d="M0 131Q310 169 620 113V250H0z"/>
-    <g fill="var(--rv-forest, #276198)"><use href="#wood" transform="translate(508 79) scale(1.35)"/><use href="#wood" transform="translate(563 33) scale(2.2)"/><use href="#wood" transform="translate(149 74) scale(1.7)"/></g>
-    <path fill="var(--rv-bank, #244D7A)" d="M0 112 290 163 620 135V250H0z"/>
-    <path fill="var(--rv-verge, #6F9FC4)" d="M0 187 384 147 620 159V250H0Z"/>
+    <path fill="var(--rv-peaks, #C5E1FA)" d="M0 105 120 62l100 42 73-36 106 54 93-34 75-53 53 24v145H0z" />
+    <path fill="var(--rv-ridge, #97BFE9)" d="M0 148 169 91 304 123 350 110 430 130 552 85 620 97V200H0z" />
+    <path fill="var(--rv-hills, #6BA5DF)" d="M0 149 194 108 319 140 469 128 620 95V194H0z" />
+    <g fill="var(--rv-pines, #558FC6)">
+      <use href="#wood" x="180" y="95" />
+      <use href="#wood" x="237" y="103" />
+      <use href="#wood" x="458" y="91" />
+      <use href="#wood" x="512" y="80" />
+      <use href="#wood" x="565" y="68" />
+    </g>
+    <path fill="var(--rv-valley, #4585BA)" d="M0 131Q310 169 620 113V250H0z" />
+    <g fill="var(--rv-forest, #276198)">
+      <use href="#wood" transform="translate(508 79) scale(1.35)" />
+      <use href="#wood" transform="translate(563 33) scale(2.2)" />
+      <use href="#wood" transform="translate(149 74) scale(1.7)" />
+    </g>
+    <path fill="var(--rv-bank, #244D7A)" d="M0 112 290 163 620 135V250H0z" />
+    <path fill="var(--rv-verge, #6F9FC4)" d="M0 187 384 147 620 159V250H0Z" />
     <!-- Both verges, dashed centre line and markings share the road perspective. -->
-    <path fill="var(--rv-edge, #BCDAED)" d="M377 138Q319 163 6 250H704Q471 163 405 138Z"/>
-    <path fill="url(#asphalt)" d="M381 138Q329 163 27 250H682Q464 163 401 138Z"/>
-    <path fill="var(--rv-stripe, #FAFCFF)" d="M390 139h2l3 6h-3zm2 10h4l1 7h-5zm-1 12h6l-2 10h-8zm-6 18h10l-6 16h-15zm-20 32h19l-16 39h-32z"/>
+    <path fill="var(--rv-edge, #BCDAED)" d="M377 138Q319 163 6 250H704Q471 163 405 138Z" />
+    <path fill="url(#asphalt)" d="M381 138Q329 163 27 250H682Q464 163 401 138Z" />
+    <path fill="var(--rv-stripe, #FAFCFF)"
+      d="M390 139h2l3 6h-3zm2 10h4l1 7h-5zm-1 12h6l-2 10h-8zm-6 18h10l-6 16h-15zm-20 32h19l-16 39h-32z" />
     <!-- A pothole in the near lane and a transverse crack in the far lane. -->
-    <path fill="#96AFC8" d="M276 208l13-8 17-2 14-4 19 3 7 6-14 8-21-1-20 3z"/>
-    <path fill="#223955" d="M278 206l13-7 14-2 15-4 17 2 7 6-14 6-19 1-19 3z"/>
-    <path fill="#152D49" d="M278 206l13-7 14-2 15-4 17 2 7 6-21-3-13 3-16 1z"/>
+    <path fill="#96AFC8" d="M276 208l13-8 17-2 14-4 19 3 7 6-14 8-21-1-20 3z" />
+    <path fill="#223955" d="M278 206l13-7 14-2 15-4 17 2 7 6-14 6-19 1-19 3z" />
+    <path fill="#152D49" d="M278 206l13-7 14-2 15-4 17 2 7 6-21-3-13 3-16 1z" />
     <path fill="none" stroke="#1D3A59" stroke-width="2.2" stroke-linejoin="round"
-          d="M415 178l10-4 9 2 7-5 12 2m-19 3 5 4 9-1"/>
+      d="M415 178l10-4 9 2 7-5 12 2m-19 3 5 4 9-1" />
     <g fill="none" stroke-width="2.4" stroke-linejoin="round">
-      <rect x="268" y="188" width="87" height="31" rx="4" stroke="#FF9381"/>
-      <rect x="409" y="166" width="53" height="20" rx="3" stroke="#72E2D6"/>
+      <rect x="268" y="188" width="87" height="31" rx="4" stroke="#E27EC9" />
+      <rect x="409" y="166" width="53" height="20" rx="3" stroke="#8A6DF8" />
     </g>
-    <path class="rv-fade" fill="url(#fade)" d="M0 0H620V250H0z"/>
+    <path class="rv-fade" fill="url(#fade)" d="M0 0H620V250H0z" />
   </svg>
 </div>
