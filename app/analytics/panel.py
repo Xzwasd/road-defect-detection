@@ -76,7 +76,7 @@ def _prepare_zip(records, pdf, directory, folder):
 def _report_dialog(signature, with_zip):
     st.caption("Все поля необязательны. Можно сразу сформировать отчёт.")
     with st.form("report_details", clear_on_submit=True, border=False):
-        city = st.text_input("Город", placeholder="Например, Сыктывкар", max_chars=90)
+        city = st.text_input("Город", placeholder="Название города", max_chars=90)
         location = st.text_input("Участок", placeholder="Улица или отрезок дороги", max_chars=160)
         author = st.text_input("Исполнитель", placeholder="Фамилия и инициалы", max_chars=100)
         date = st.date_input("Дата обследования", value=None, format="DD.MM.YYYY",

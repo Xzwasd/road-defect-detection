@@ -148,14 +148,14 @@ render_dashboard(st.session_state.records)
         self.click(app, "Отмена")
         self.assertNotIn("analytics_pdf", app.session_state)
         self.click(app, "Подготовить PDF-отчёт")
-        app.text_input[0].input(" Сыктывкар ")
+        app.text_input[0].input(" Тестовый город ")
         app.text_input[1].input("Участок 4 & 5")
         app.text_input[2].input("Исполнитель")
         app.date_input[0].set_value(date(2026, 12, 15))
         with patch("app.analytics.panel.create_pdf", wraps=create_pdf) as pdf:
             self.click(app, "Сформировать")
             self.assertEqual(pdf.call_args.kwargs["metadata"], dict(
-                city="Сыктывкар", location="Участок 4 & 5", author="Исполнитель", date="15.12.2026",
+                city="Тестовый город", location="Участок 4 & 5", author="Исполнитель", date="15.12.2026",
             ))
 
     def test_selection_paging_and_reset(self):
